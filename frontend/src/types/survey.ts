@@ -1,0 +1,131 @@
+export type SurveyFieldType =
+  | 'heading'
+  | 'paragraph'
+  | 'shortText'
+  | 'inputDate'
+  | 'longText'
+  | 'singleChoice'
+  | 'multipleChoice'
+  | 'image'
+  | 'video'
+  | 'dropdown'
+  | 'inputTable'
+  | 'evaluateImportant'
+  | 'starRating'
+  | 'scaleRating'
+  | 'signature'
+  | 'upload'
+  | 'options'
+  | 'divider'
+  | 'pageBreak';
+
+export type TextAlign = 'left' | 'center' | 'right';
+
+export interface HeadingProps {
+  title: string;
+  subtitle: string;
+  align: TextAlign;
+  titleColor: string;
+  subtitleColor: string;
+  fontSize: number;
+  bold: boolean;
+  italic: boolean;
+  underline: boolean;
+}
+
+export function createDefaultHeadingProps(): HeadingProps {
+  return {
+    title: '',
+    subtitle: '',
+    align: 'left',
+    titleColor: '#2C3344',
+    subtitleColor: '#727479',
+    fontSize: 24,
+    bold: false,
+    italic: false,
+    underline: false,
+  };
+}
+
+export interface ParagraphProps {
+  align: TextAlign;
+  color: string;
+  fontSize: number;
+  bold: boolean;
+  italic: boolean;
+  underline: boolean;
+}
+
+export function createDefaultParagraphProps(): ParagraphProps {
+  return {
+    align: 'left',
+    color: '#42474D',
+    fontSize: 14,
+    bold: false,
+    italic: false,
+    underline: false,
+  };
+}
+
+export interface TitleStyle {
+  bold: boolean;
+  italic: boolean;
+  underline: boolean;
+}
+
+export function createDefaultTitleStyle(): TitleStyle {
+  return { bold: false, italic: false, underline: false };
+}
+
+// Untyped, per-type settings bag. Each field type reads/writes a known
+// subset of keys (see PropertiesPanel) — kept loose here rather than a
+// bespoke interface per type, since Phase 1 only needs a handful of simple
+// values per type rather than deep per-type validation.
+export type FieldProps = Record<string, unknown>;
+
+export function createDefaultProps(type: SurveyFieldType): FieldProps {
+  switch (type) {
+    case 'inputDate':
+      return { time: false };
+    case 'singleChoice':
+    case 'multipleChoice':
+    case 'dropdown':
+      return { options: ['', ''] };
+    case 'image':
+    case 'video':
+      return { width: 100, align: 'center' };
+    case 'inputTable':
+      return { questions: ['', ''], answers: ['', ''], multiple: false };
+    case 'evaluateImportant':
+      return { questions: ['', ''], answers: ['Most important', 'Least important'], multiple: false };
+    case 'signature':
+      return { titleColor: '#000000' };
+    case 'options':
+      return {
+        tree: [
+          { label: '', children: [''] },
+          { label: '', children: [''] },
+        ],
+      };
+    default:
+      return {};
+  }
+}
+
+export interface OptionNode {
+  label: string;
+  children: string[];
+}
+
+export interface SurveyField {
+  id: string;
+  type: SurveyFieldType;
+  label: string;
+  subtitle?: string;
+  titleStyle?: TitleStyle;
+  required?: boolean;
+  disabled?: boolean;
+  heading?: HeadingProps;
+  paragraph?: ParagraphProps;
+  props?: FieldProps;
+}

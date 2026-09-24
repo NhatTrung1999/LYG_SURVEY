@@ -1,0 +1,306 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "sqlserver"
+}
+
+// ---------------------------------------------------------------------------
+// SQL Server notes (Prisma's mssql connector has fewer native types than
+// Postgres/MySQL):
+//   - No `Json` column type -> JSON-shaped data is stored as `String`
+//     (nvarchar(max)) and serialized/deserialized in the service layer.
+//   - No `enum` column type -> fields that are conceptually an enum (status,
+//     type, visibility...) are plain `String`, validated at the NestJS
+//     DTO layer (class-validator `@IsIn([...])`) instead of the database.
+//   - There is no local `User` table: authentication reads straight from
+//     each factory's HRIS database (see HrisService). Every "who did this"
+//     reference here is a plain (userId, factory) pair, not a foreign key.
+// ---------------------------------------------------------------------------
+
+// ============================== Survey ======================================
+
+model Survey {
+  id    String @id @default(cuid())
+  title String
+
+  /// 'open' | 'draft' | 'closed' | 'archived'
+  status     String @default("draft")
+  /// Only meaningful once status = 'archived': a public archived survey also
+  /// shows up in Survey Bank as a reusable template. 'public' | 'private'
+  visibility String @default("private")
+
+  responsesCount Int @default(0)
+  /// Times this survey has been cloned from Survey Bank as a starting template.
+  usedCount      Int @default(0)
+
+  // Background panel (Image / Layout / Collaborate tabs)
+  backgroundImageUrl String?
+  transparent        Boolean @default(false)
+  /// 'classic' | 'card'
+  layout             String  @default("classic")
+
+  // Publish tab settings
+  checkInOutEnabled  Boolean   @default(false)
+  /// 'anonymous' | 'lyGroup' | 'lygApp'
+  whoFillOut         String    @default("lyGroup")
+  /// Serialized JSON string array of the surveyor-info fields required when
+  /// whoFillOut = 'lyGroup', e.g. ["Person_ID","Person_Name","Department_Name","Factory"]
+  surveyorInfoFields String?
+  displayElapsedTime Boolean   @default(true)
+  showEndTime        Boolean   @default(false)
+  endDate            DateTime?
+
+  createdByUserId  String
+  createdByFactory String
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  fields        SurveyField[]
+  collaborators SurveyCollaborator[]
+  responses     SurveyResponse[]
+  checkIns      SurveyCheckIn[]
+
+  @@index([status])
+  @@index([visibility])
+}
+
+model SurveyField {
+  id       String @id @default(cuid())
+  surveyId String
+  survey   Survey @relation(fields: [surveyId], references: [id], onDelete: Cascade)
+
+  /// heading | paragraph | shortText | inputDate | longText | singleChoice |
+  /// multipleChoice | image | video | dropdown | inputTable |
+  /// evaluateImportant | starRating | scaleRating | signature | upload |
+  /// options | divider | pageBreak
+  type  String
+  order Int
+  label String @default("")
+
+  subtitle String?
+  required Boolean @default(false)
+  disabled Boolean @default(false)
+
+  titleBold      Boolean @default(false)
+  titleItalic    Boolean @default(false)
+  titleUnderline Boolean @default(false)
+
+  /// Serialized JSON: heading-only display props (title/subtitle/align/colors/fontSize/style)
+  headingProps   String?
+  /// Serialized JSON: paragraph-only display props (align/color/fontSize/style)
+  paragraphProps String?
+  /// Serialized JSON: the rest of the per-type settings bag (options list,
+  /// image/video width+align, table questions/answers, options tree,
+  /// signature title color, date "time" toggle, ...)
+  props          String?
+
+  answers SurveyAnswer[]
+
+  @@index([surveyId, order])
+}
+
+model SurveyCollaborator {
+  id       String @id @default(cuid())
+  surveyId String
+  survey   Survey @relation(fields: [surveyId], references: [id], onDelete: Cascade)
+
+  userId  String
+  factory String
+
+  addedAt DateTime @default(now())
+
+  @@unique([surveyId, userId, factory])
+}
+
+model SurveyResponse {
+  id       String @id @default(cuid())
+  surveyId String
+  survey   Survey @relation(fields: [surveyId], references: [id], onDelete: Cascade)
+
+  /// Null when the survey accepts anonymous responses.
+  submittedByUserId  String?
+  submittedByFactory String?
+
+  submittedAt    DateTime @default(now())
+  elapsedSeconds Int?
+
+  answers SurveyAnswer[]
+
+  @@index([surveyId])
+}
+
+model SurveyAnswer {
+  id         String         @id @default(cuid())
+  responseId String
+  response   SurveyResponse @relation(fields: [responseId], references: [id], onDelete: Cascade)
+  fieldId    String
+  // NoAction (not Cascade) to avoid a second cascade path back to Survey —
+  // answers are already removed transitively via Survey -> SurveyResponse -> SurveyAnswer.
+  field      SurveyField    @relation(fields: [fieldId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  /// Serialized JSON: plain text, selected option(s), uploaded file URL,
+  /// signature image URL... shape depends on the field's type.
+  value String?
+
+  @@index([responseId])
+  @@index([fieldId])
+}
+
+model SurveyCheckIn {
+  id       String @id @default(cuid())
+  surveyId String
+  survey   Survey @relation(fields: [surveyId], references: [id], onDelete: Cascade)
+
+  userId  String
+  factory String
+
+  checkInAt  DateTime?
+  checkOutAt DateTime?
+
+  @@index([surveyId])
+}
+
+// ============================== Poll ========================================
+
+model Poll {
+  id     String @id @default(cuid())
+  title  String
+  /// 'open' | 'draft' | 'closed'
+  status String @default("draft")
+
+  isLive    Boolean   @default(false)
+  startedAt DateTime?
+
+  /// 'lyGroup' | 'lygApp' (no anonymous option for polls)
+  whoFillOut         String  @default("lyGroup")
+  surveyorInfoFields String?
+
+  createdByUserId  String
+  createdByFactory String
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  questions PollQuestion[]
+
+  @@index([status])
+}
+
+model PollQuestion {
+  id     String @id @default(cuid())
+  pollId String
+  poll   Poll   @relation(fields: [pollId], references: [id], onDelete: Cascade)
+
+  /// 'singleChoice' | 'multipleChoice'
+  type  String
+  label String @default("")
+  order Int
+
+  options PollOption[]
+  votes   PollVote[]
+
+  @@index([pollId, order])
+}
+
+model PollOption {
+  id         String       @id @default(cuid())
+  questionId String
+  question   PollQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  label String
+  order Int
+
+  votes PollVote[]
+
+  @@index([questionId, order])
+}
+
+model PollVote {
+  id         String       @id @default(cuid())
+  questionId String
+  // NoAction (not Cascade) to avoid a second cascade path back to PollQuestion —
+  // votes are already removed transitively via PollQuestion -> PollOption -> PollVote.
+  question   PollQuestion @relation(fields: [questionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  optionId   String
+  option     PollOption   @relation(fields: [optionId], references: [id], onDelete: Cascade)
+
+  /// Null when the poll accepts anonymous votes.
+  votedByUserId  String?
+  votedByFactory String?
+  votedAt        DateTime @default(now())
+
+  @@index([questionId])
+  @@index([optionId])
+}
+
+// ============================== User Manual =================================
+
+model Guide {
+  id          String @id @default(cuid())
+  title       String
+  category    String
+  readMinutes Int
+  pdfUrl      String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ============================== Auth ========================================
+
+model UserSession {
+  id String @id @default(cuid())
+
+  userId  String
+  factory String
+
+  /// SHA-256 hash of the current refresh token — the raw token is never
+  /// stored. Rotated (replaced) on every successful /auth/refresh call.
+  refreshTokenHash String @unique
+
+  /// 'password' | 'sso' — how this session was originally established.
+  loginMethod String
+
+  userAgent String?
+  ipAddress String?
+
+  createdAt  DateTime  @default(now())
+  lastUsedAt DateTime  @default(now())
+  expiresAt  DateTime
+  /// Set on explicit logout, or when a rotated-out token is reused (replay).
+  revokedAt  DateTime?
+
+  @@index([userId, factory])
+}
+
+/// Append-only audit log of every login attempt (successful or not) — never
+/// mutated or deleted, unlike UserSession which is a live/rotating record of
+/// currently-active sessions. Used for "login history" / security review.
+model LoginHistory {
+  id String @id @default(cuid())
+
+  userId  String
+  factory String
+
+  /// 'password' | 'sso'
+  loginMethod String
+  success     Boolean
+  /// Populated only when success = false, e.g. "Invalid password", "Account not found", "Account is locked".
+  failureReason String?
+
+  userAgent String?
+  ipAddress String?
+
+  loggedInAt DateTime @default(now())
+
+  @@index([userId, factory])
+  @@index([loggedInAt])
+}

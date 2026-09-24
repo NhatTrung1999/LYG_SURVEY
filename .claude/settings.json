@@ -1,0 +1,30 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node survey-builder-check.js)",
+      "Bash(rm -f \"C:\\\\Users\\\\ADMINI~1\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\c--Users-Administrator-Desktop-Web-Survey\\\\e58e20e4-3d5c-44c5-b587-46e98582f856\\\\scratchpad\\\\survey-builder-check.js\" \"C:\\\\Users\\\\ADMINI~1\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\c--Users-Administrator-Desktop-Web-Survey\\\\e58e20e4-3d5c-44c5-b587-46e98582f856\\\\scratchpad\\\\builder-\"*.png)",
+      "Bash(npm install *)",
+      "Bash(node dnd-check.js)",
+      "Bash(node fieldtypes-check.js)",
+      "Bash(ffmpeg -y -i fieldtypes.png -vf \"crop=iw:400:0:ih-400\" -update 1 fieldtypes-bottom.png)",
+      "Bash(node fieldtypes-scroll-check.js)",
+      "Bash(node single-lang-check.js)",
+      "Bash(node properties-check.js)",
+      "Bash(rm -f \"C:\\\\Users\\\\ADMINI~1\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\c--Users-Administrator-Desktop-Web-Survey\\\\e58e20e4-3d5c-44c5-b587-46e98582f856\\\\scratchpad\\\\properties-check.js\" \"C:\\\\Users\\\\ADMINI~1\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\c--Users-Administrator-Desktop-Web-Survey\\\\e58e20e4-3d5c-44c5-b587-46e98582f856\\\\scratchpad\\\\heading-\"*.png)",
+      "Bash(node -e \"JSON.parse\\(require\\('fs'\\).readFileSync\\('src/i18n/locales/zh.json','utf8'\\)\\); console.log\\('valid'\\)\")",
+      "Bash(node props-check.js)",
+      "Bash(rm -f \"C:\\\\Users\\\\ADMINI~1\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\c--Users-Administrator-Desktop-Web-Survey\\\\e58e20e4-3d5c-44c5-b587-46e98582f856\\\\scratchpad\\\\props-check.js\" \"C:\\\\Users\\\\ADMINI~1\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\c--Users-Administrator-Desktop-Web-Survey\\\\e58e20e4-3d5c-44c5-b587-46e98582f856\\\\scratchpad\\\\singlechoice-\"*.png)",
+      "Bash(node refmatch-check.js)",
+      "Bash(node preview-scroll-check.js)",
+      "Bash(node preview-tall-check.js)",
+      "Bash(ffmpeg -y -i preview-tall.png -vf \"crop=iw:1400:0:900\" -update 1 preview-mid.png)",
+      "Bash(ffmpeg -y -i preview-tall.png -vf \"crop=iw:1400:0:2100\" -update 1 preview-bottom.png)",
+      "Bash(ffmpeg -y -i preview-tall.png -vf \"crop=iw:200:0:2500\" -update 1 preview-pagebreak.png)",
+      "Bash(ffmpeg -y -i preview-tall.png -vf \"crop=iw:1400:0:2100\" -update 1 preview-bottom2.png)",
+      "Bash(node bgpanel-check.js)"
+    ],
+    "additionalDirectories": [
+      "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\claude\\c--Users-Administrator-Desktop-Web-Survey\\e58e20e4-3d5c-44c5-b587-46e98582f856\\scratchpad"
+    ]
+  }
+}
