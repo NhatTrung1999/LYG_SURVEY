@@ -1,6 +1,7 @@
 import { Layers } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ListPage } from '@/components/common/ListPage';
+import { createId } from '@/lib/utils';
 import { useSurveysStore, type SurveyRow } from '@/stores/surveys.store';
 
 export default function SurveyBank() {
@@ -27,7 +28,8 @@ export default function SurveyBank() {
           const original = prev[index];
           const clone: SurveyRow = {
             ...original,
-            id: crypto.randomUUID(),
+            id: createId(),
+            persisted: false,
             title: `${original.title} (${t('common.copySuffix')})`,
             updatedAt: t('common.justNow'),
           };

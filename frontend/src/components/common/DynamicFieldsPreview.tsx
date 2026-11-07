@@ -8,7 +8,6 @@ import {
   createDefaultTitleStyle,
   type OptionNode,
   type SurveyField,
-  type SurveyFieldType,
   type TextAlign,
 } from '@/types/survey';
 
@@ -105,18 +104,6 @@ function PreviewControl({
 const SUBTITLE_TYPES = new Set(['shortText', 'longText', 'inputDate', 'starRating', 'scaleRating']);
 const TITLE_STYLE_TYPES = new Set(['shortText', 'longText']);
 const TABLE_LIKE_TYPES = new Set(['inputTable', 'evaluateImportant', 'options']);
-// Types that always take the full row width — they don't get paired side-by-side.
-const FULL_ROW_TYPES = new Set<SurveyFieldType>([
-  'heading',
-  'paragraph',
-  'divider',
-  'pageBreak',
-  'image',
-  'video',
-  'inputTable',
-  'evaluateImportant',
-  'options',
-]);
 
 function GridPreview({ field }: { field: SurveyField }) {
   const { t } = useTranslation();
@@ -196,13 +183,14 @@ function OptionsPreview({ field }: { field: SurveyField }) {
   );
 }
 
-function FieldCell({ field, compact }: { field: SurveyField; compact: boolean }) {
+// Question on top, answer control below — the same as the fill-out page.
+function FieldCell({ field }: { field: SurveyField }) {
   const { t } = useTranslation();
   const titleStyle = TITLE_STYLE_TYPES.has(field.type) ? field.titleStyle ?? createDefaultTitleStyle() : null;
 
   return (
-    <div className={cn('grid items-center', compact ? 'grid-cols-[minmax(80px,45%)_1fr] gap-3' : 'grid-cols-2 gap-6')}>
-      <div className="flex flex-col justify-center gap-0.5">
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-0.5">
         <p
           className="text-sm text-foreground"
           style={
@@ -322,42 +310,15 @@ function FullRowField({ field }: { field: SurveyField }) {
     );
   }
 
-  // A normal pairable field left over on its own (odd count) — show it full-width.
   return (
     <div className={cn('px-4 py-3', field.disabled && 'opacity-50')}>
-      <FieldCell field={field} compact={false} />
+      <FieldCell field={field} />
     </div>
   );
 }
 
-type Row = { kind: 'pair'; fields: [SurveyField, SurveyField] } | { kind: 'single'; field: SurveyField };
-
-function buildRows(fields: SurveyField[]): Row[] {
-  const rows: Row[] = [];
-  let pending: SurveyField | null = null;
-
-  for (const field of fields) {
-    if (FULL_ROW_TYPES.has(field.type)) {
-      if (pending) {
-        rows.push({ kind: 'single', field: pending });
-        pending = null;
-      }
-      rows.push({ kind: 'single', field });
-    } else if (pending) {
-      rows.push({ kind: 'pair', fields: [pending, field] });
-      pending = null;
-    } else {
-      pending = field;
-    }
-  }
-  if (pending) rows.push({ kind: 'single', field: pending });
-
-  return rows;
-}
-
 // Renders the *actual* fields of a survey — used by the list-page Preview
-// action (Archive, Survey Bank, ...), as opposed to the Survey Builder's own
-// Preview tab, which intentionally shows fixed sample content instead.
+// action (Archive, Survey Bank, ...) and the Survey Builder's Preview tab.
 export function DynamicFieldsPreview({ fields }: DynamicFieldsPreviewProps) {
   const { t } = useTranslation();
 
@@ -369,32 +330,17 @@ export function DynamicFieldsPreview({ fields }: DynamicFieldsPreviewProps) {
     );
   }
 
-  const rows = buildRows(fields);
-
+  // One question per row, the same as the fill-out page respondents see.
   return (
     <div className="overflow-hidden rounded-lg border">
-      {rows.map((row, index) => {
-        const borderTop = index > 0 ? 'border-t' : '';
-
-        if (row.kind === 'single' && row.field.type === 'divider') {
-          return <div key={row.field.id} className="border-t" />;
-        }
-
-        if (row.kind === 'pair') {
-          return (
-            <div key={row.fields[0].id} className={cn('grid grid-cols-2 divide-x', borderTop)}>
-              {row.fields.map((f) => (
-                <div key={f.id} className="px-4 py-3">
-                  <FieldCell field={f} compact />
-                </div>
-              ))}
-            </div>
-          );
+      {fields.map((field, index) => {
+        if (field.type === 'divider') {
+          return <div key={field.id} className="border-t" />;
         }
 
         return (
-          <div key={row.field.id} className={borderTop}>
-            <FullRowField field={row.field} />
+          <div key={field.id} className={index > 0 ? 'border-t' : ''}>
+            <FullRowField field={field} />
           </div>
         );
       })}

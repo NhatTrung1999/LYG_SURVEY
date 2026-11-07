@@ -39,6 +39,7 @@ export type SurveyResponseMinAggregateOutputType = {
   surveyId: string | null
   submittedByUserId: string | null
   submittedByFactory: string | null
+  surveyorInfo: string | null
   submittedAt: Date | null
   elapsedSeconds: number | null
 }
@@ -48,6 +49,7 @@ export type SurveyResponseMaxAggregateOutputType = {
   surveyId: string | null
   submittedByUserId: string | null
   submittedByFactory: string | null
+  surveyorInfo: string | null
   submittedAt: Date | null
   elapsedSeconds: number | null
 }
@@ -57,6 +59,7 @@ export type SurveyResponseCountAggregateOutputType = {
   surveyId: number
   submittedByUserId: number
   submittedByFactory: number
+  surveyorInfo: number
   submittedAt: number
   elapsedSeconds: number
   _all: number
@@ -76,6 +79,7 @@ export type SurveyResponseMinAggregateInputType = {
   surveyId?: true
   submittedByUserId?: true
   submittedByFactory?: true
+  surveyorInfo?: true
   submittedAt?: true
   elapsedSeconds?: true
 }
@@ -85,6 +89,7 @@ export type SurveyResponseMaxAggregateInputType = {
   surveyId?: true
   submittedByUserId?: true
   submittedByFactory?: true
+  surveyorInfo?: true
   submittedAt?: true
   elapsedSeconds?: true
 }
@@ -94,6 +99,7 @@ export type SurveyResponseCountAggregateInputType = {
   surveyId?: true
   submittedByUserId?: true
   submittedByFactory?: true
+  surveyorInfo?: true
   submittedAt?: true
   elapsedSeconds?: true
   _all?: true
@@ -190,6 +196,7 @@ export type SurveyResponseGroupByOutputType = {
   surveyId: string
   submittedByUserId: string | null
   submittedByFactory: string | null
+  surveyorInfo: string | null
   submittedAt: Date
   elapsedSeconds: number | null
   _count: SurveyResponseCountAggregateOutputType | null
@@ -222,6 +229,7 @@ export type SurveyResponseWhereInput = {
   surveyId?: Prisma.StringFilter<"SurveyResponse"> | string
   submittedByUserId?: Prisma.StringNullableFilter<"SurveyResponse"> | string | null
   submittedByFactory?: Prisma.StringNullableFilter<"SurveyResponse"> | string | null
+  surveyorInfo?: Prisma.StringNullableFilter<"SurveyResponse"> | string | null
   submittedAt?: Prisma.DateTimeFilter<"SurveyResponse"> | Date | string
   elapsedSeconds?: Prisma.IntNullableFilter<"SurveyResponse"> | number | null
   survey?: Prisma.XOR<Prisma.SurveyScalarRelationFilter, Prisma.SurveyWhereInput>
@@ -233,6 +241,7 @@ export type SurveyResponseOrderByWithRelationInput = {
   surveyId?: Prisma.SortOrder
   submittedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   submittedByFactory?: Prisma.SortOrderInput | Prisma.SortOrder
+  surveyorInfo?: Prisma.SortOrderInput | Prisma.SortOrder
   submittedAt?: Prisma.SortOrder
   elapsedSeconds?: Prisma.SortOrderInput | Prisma.SortOrder
   survey?: Prisma.SurveyOrderByWithRelationInput
@@ -247,6 +256,7 @@ export type SurveyResponseWhereUniqueInput = Prisma.AtLeast<{
   surveyId?: Prisma.StringFilter<"SurveyResponse"> | string
   submittedByUserId?: Prisma.StringNullableFilter<"SurveyResponse"> | string | null
   submittedByFactory?: Prisma.StringNullableFilter<"SurveyResponse"> | string | null
+  surveyorInfo?: Prisma.StringNullableFilter<"SurveyResponse"> | string | null
   submittedAt?: Prisma.DateTimeFilter<"SurveyResponse"> | Date | string
   elapsedSeconds?: Prisma.IntNullableFilter<"SurveyResponse"> | number | null
   survey?: Prisma.XOR<Prisma.SurveyScalarRelationFilter, Prisma.SurveyWhereInput>
@@ -258,6 +268,7 @@ export type SurveyResponseOrderByWithAggregationInput = {
   surveyId?: Prisma.SortOrder
   submittedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   submittedByFactory?: Prisma.SortOrderInput | Prisma.SortOrder
+  surveyorInfo?: Prisma.SortOrderInput | Prisma.SortOrder
   submittedAt?: Prisma.SortOrder
   elapsedSeconds?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.SurveyResponseCountOrderByAggregateInput
@@ -275,6 +286,7 @@ export type SurveyResponseScalarWhereWithAggregatesInput = {
   surveyId?: Prisma.StringWithAggregatesFilter<"SurveyResponse"> | string
   submittedByUserId?: Prisma.StringNullableWithAggregatesFilter<"SurveyResponse"> | string | null
   submittedByFactory?: Prisma.StringNullableWithAggregatesFilter<"SurveyResponse"> | string | null
+  surveyorInfo?: Prisma.StringNullableWithAggregatesFilter<"SurveyResponse"> | string | null
   submittedAt?: Prisma.DateTimeWithAggregatesFilter<"SurveyResponse"> | Date | string
   elapsedSeconds?: Prisma.IntNullableWithAggregatesFilter<"SurveyResponse"> | number | null
 }
@@ -283,6 +295,7 @@ export type SurveyResponseCreateInput = {
   id?: string
   submittedByUserId?: string | null
   submittedByFactory?: string | null
+  surveyorInfo?: string | null
   submittedAt?: Date | string
   elapsedSeconds?: number | null
   survey: Prisma.SurveyCreateNestedOneWithoutResponsesInput
@@ -294,6 +307,7 @@ export type SurveyResponseUncheckedCreateInput = {
   surveyId: string
   submittedByUserId?: string | null
   submittedByFactory?: string | null
+  surveyorInfo?: string | null
   submittedAt?: Date | string
   elapsedSeconds?: number | null
   answers?: Prisma.SurveyAnswerUncheckedCreateNestedManyWithoutResponseInput
@@ -303,6 +317,7 @@ export type SurveyResponseUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedByFactory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  surveyorInfo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   elapsedSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   survey?: Prisma.SurveyUpdateOneRequiredWithoutResponsesNestedInput
@@ -314,6 +329,7 @@ export type SurveyResponseUncheckedUpdateInput = {
   surveyId?: Prisma.StringFieldUpdateOperationsInput | string
   submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedByFactory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  surveyorInfo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   elapsedSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   answers?: Prisma.SurveyAnswerUncheckedUpdateManyWithoutResponseNestedInput
@@ -324,6 +340,7 @@ export type SurveyResponseCreateManyInput = {
   surveyId: string
   submittedByUserId?: string | null
   submittedByFactory?: string | null
+  surveyorInfo?: string | null
   submittedAt?: Date | string
   elapsedSeconds?: number | null
 }
@@ -332,6 +349,7 @@ export type SurveyResponseUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedByFactory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  surveyorInfo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   elapsedSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
@@ -341,6 +359,7 @@ export type SurveyResponseUncheckedUpdateManyInput = {
   surveyId?: Prisma.StringFieldUpdateOperationsInput | string
   submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedByFactory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  surveyorInfo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   elapsedSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
@@ -360,6 +379,7 @@ export type SurveyResponseCountOrderByAggregateInput = {
   surveyId?: Prisma.SortOrder
   submittedByUserId?: Prisma.SortOrder
   submittedByFactory?: Prisma.SortOrder
+  surveyorInfo?: Prisma.SortOrder
   submittedAt?: Prisma.SortOrder
   elapsedSeconds?: Prisma.SortOrder
 }
@@ -373,6 +393,7 @@ export type SurveyResponseMaxOrderByAggregateInput = {
   surveyId?: Prisma.SortOrder
   submittedByUserId?: Prisma.SortOrder
   submittedByFactory?: Prisma.SortOrder
+  surveyorInfo?: Prisma.SortOrder
   submittedAt?: Prisma.SortOrder
   elapsedSeconds?: Prisma.SortOrder
 }
@@ -382,6 +403,7 @@ export type SurveyResponseMinOrderByAggregateInput = {
   surveyId?: Prisma.SortOrder
   submittedByUserId?: Prisma.SortOrder
   submittedByFactory?: Prisma.SortOrder
+  surveyorInfo?: Prisma.SortOrder
   submittedAt?: Prisma.SortOrder
   elapsedSeconds?: Prisma.SortOrder
 }
@@ -463,6 +485,7 @@ export type SurveyResponseCreateWithoutSurveyInput = {
   id?: string
   submittedByUserId?: string | null
   submittedByFactory?: string | null
+  surveyorInfo?: string | null
   submittedAt?: Date | string
   elapsedSeconds?: number | null
   answers?: Prisma.SurveyAnswerCreateNestedManyWithoutResponseInput
@@ -472,6 +495,7 @@ export type SurveyResponseUncheckedCreateWithoutSurveyInput = {
   id?: string
   submittedByUserId?: string | null
   submittedByFactory?: string | null
+  surveyorInfo?: string | null
   submittedAt?: Date | string
   elapsedSeconds?: number | null
   answers?: Prisma.SurveyAnswerUncheckedCreateNestedManyWithoutResponseInput
@@ -510,6 +534,7 @@ export type SurveyResponseScalarWhereInput = {
   surveyId?: Prisma.StringFilter<"SurveyResponse"> | string
   submittedByUserId?: Prisma.StringNullableFilter<"SurveyResponse"> | string | null
   submittedByFactory?: Prisma.StringNullableFilter<"SurveyResponse"> | string | null
+  surveyorInfo?: Prisma.StringNullableFilter<"SurveyResponse"> | string | null
   submittedAt?: Prisma.DateTimeFilter<"SurveyResponse"> | Date | string
   elapsedSeconds?: Prisma.IntNullableFilter<"SurveyResponse"> | number | null
 }
@@ -518,6 +543,7 @@ export type SurveyResponseCreateWithoutAnswersInput = {
   id?: string
   submittedByUserId?: string | null
   submittedByFactory?: string | null
+  surveyorInfo?: string | null
   submittedAt?: Date | string
   elapsedSeconds?: number | null
   survey: Prisma.SurveyCreateNestedOneWithoutResponsesInput
@@ -528,6 +554,7 @@ export type SurveyResponseUncheckedCreateWithoutAnswersInput = {
   surveyId: string
   submittedByUserId?: string | null
   submittedByFactory?: string | null
+  surveyorInfo?: string | null
   submittedAt?: Date | string
   elapsedSeconds?: number | null
 }
@@ -552,6 +579,7 @@ export type SurveyResponseUpdateWithoutAnswersInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedByFactory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  surveyorInfo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   elapsedSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   survey?: Prisma.SurveyUpdateOneRequiredWithoutResponsesNestedInput
@@ -562,6 +590,7 @@ export type SurveyResponseUncheckedUpdateWithoutAnswersInput = {
   surveyId?: Prisma.StringFieldUpdateOperationsInput | string
   submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedByFactory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  surveyorInfo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   elapsedSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
@@ -570,6 +599,7 @@ export type SurveyResponseCreateManySurveyInput = {
   id?: string
   submittedByUserId?: string | null
   submittedByFactory?: string | null
+  surveyorInfo?: string | null
   submittedAt?: Date | string
   elapsedSeconds?: number | null
 }
@@ -578,6 +608,7 @@ export type SurveyResponseUpdateWithoutSurveyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedByFactory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  surveyorInfo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   elapsedSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   answers?: Prisma.SurveyAnswerUpdateManyWithoutResponseNestedInput
@@ -587,6 +618,7 @@ export type SurveyResponseUncheckedUpdateWithoutSurveyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedByFactory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  surveyorInfo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   elapsedSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   answers?: Prisma.SurveyAnswerUncheckedUpdateManyWithoutResponseNestedInput
@@ -596,6 +628,7 @@ export type SurveyResponseUncheckedUpdateManyWithoutSurveyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedByFactory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  surveyorInfo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   elapsedSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
@@ -636,6 +669,7 @@ export type SurveyResponseSelect<ExtArgs extends runtime.Types.Extensions.Intern
   surveyId?: boolean
   submittedByUserId?: boolean
   submittedByFactory?: boolean
+  surveyorInfo?: boolean
   submittedAt?: boolean
   elapsedSeconds?: boolean
   survey?: boolean | Prisma.SurveyDefaultArgs<ExtArgs>
@@ -650,11 +684,12 @@ export type SurveyResponseSelectScalar = {
   surveyId?: boolean
   submittedByUserId?: boolean
   submittedByFactory?: boolean
+  surveyorInfo?: boolean
   submittedAt?: boolean
   elapsedSeconds?: boolean
 }
 
-export type SurveyResponseOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "surveyId" | "submittedByUserId" | "submittedByFactory" | "submittedAt" | "elapsedSeconds", ExtArgs["result"]["surveyResponse"]>
+export type SurveyResponseOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "surveyId" | "submittedByUserId" | "submittedByFactory" | "surveyorInfo" | "submittedAt" | "elapsedSeconds", ExtArgs["result"]["surveyResponse"]>
 export type SurveyResponseInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   survey?: boolean | Prisma.SurveyDefaultArgs<ExtArgs>
   answers?: boolean | Prisma.SurveyResponse$answersArgs<ExtArgs>
@@ -675,6 +710,11 @@ export type $SurveyResponsePayload<ExtArgs extends runtime.Types.Extensions.Inte
      */
     submittedByUserId: string | null
     submittedByFactory: string | null
+    /**
+     * Serialized JSON of the surveyor-info inputs when whoFillOut = 'lyGroup',
+     * keyed by Survey.surveyorInfoFields, e.g. {"Person_ID":"123","Person_Name":"..."}
+     */
+    surveyorInfo: string | null
     submittedAt: Date
     elapsedSeconds: number | null
   }, ExtArgs["result"]["surveyResponse"]>
@@ -1052,6 +1092,7 @@ export interface SurveyResponseFieldRefs {
   readonly surveyId: Prisma.FieldRef<"SurveyResponse", 'String'>
   readonly submittedByUserId: Prisma.FieldRef<"SurveyResponse", 'String'>
   readonly submittedByFactory: Prisma.FieldRef<"SurveyResponse", 'String'>
+  readonly surveyorInfo: Prisma.FieldRef<"SurveyResponse", 'String'>
   readonly submittedAt: Prisma.FieldRef<"SurveyResponse", 'DateTime'>
   readonly elapsedSeconds: Prisma.FieldRef<"SurveyResponse", 'Int'>
 }

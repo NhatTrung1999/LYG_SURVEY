@@ -8,13 +8,25 @@ import type { SurveyFieldType } from '@/types/survey';
 
 interface ComponentsPanelProps {
   onAdd: (type: SurveyFieldType) => void;
+  // Preview / Publish tabs: the palette stays visible but can't add or drag fields.
+  disabled?: boolean;
 }
 
-function PaletteItem({ type, icon: Icon, labelKey, onAdd }: SurveyFieldConfig & { onAdd: (type: SurveyFieldType) => void }) {
+function PaletteItem({
+  type,
+  icon: Icon,
+  labelKey,
+  onAdd,
+  disabled,
+}: SurveyFieldConfig & {
+  onAdd: (type: SurveyFieldType) => void;
+  disabled?: boolean;
+}) {
   const { t } = useTranslation();
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: `palette-${type}`,
     data: { source: 'palette', type },
+    disabled,
   });
 
   return (
@@ -22,8 +34,10 @@ function PaletteItem({ type, icon: Icon, labelKey, onAdd }: SurveyFieldConfig & 
       ref={setNodeRef}
       type="button"
       onClick={() => onAdd(type)}
+      disabled={disabled}
       className={cn(
         'flex touch-none items-center gap-3 border-b px-4 py-2.5 text-left text-sm font-medium transition-colors hover:bg-muted',
+        'disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent',
         isDragging && 'opacity-40',
       )}
       {...listeners}
@@ -35,7 +49,7 @@ function PaletteItem({ type, icon: Icon, labelKey, onAdd }: SurveyFieldConfig & 
   );
 }
 
-export function ComponentsPanel({ onAdd }: ComponentsPanelProps) {
+export function ComponentsPanel({ onAdd, disabled }: ComponentsPanelProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
 
@@ -59,7 +73,7 @@ export function ComponentsPanel({ onAdd }: ComponentsPanelProps) {
           </div>
           <div className="flex flex-col">
             {group.fields.map((field) => (
-              <PaletteItem key={field.type} {...field} onAdd={onAdd} />
+              <PaletteItem key={field.type} {...field} onAdd={onAdd} disabled={disabled} />
             ))}
           </div>
         </div>

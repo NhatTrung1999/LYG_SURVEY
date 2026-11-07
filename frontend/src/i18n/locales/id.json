@@ -23,6 +23,7 @@
     "signUp": "Daftar"
   },
   "common": {
+    "results": "Lihat hasil",
     "logout": "Keluar",
     "toggleTheme": "Ganti tema",
     "light": "Terang",
@@ -46,6 +47,13 @@
     "noContentToPreview": "Belum ada konten untuk dipratinjau."
   },
   "home": {
+    "filterAll": "Semua",
+    "empty": "Belum ada survei",
+    "archiveSuccess": "Survei diarsipkan",
+    "deleteSuccess": "Survei dihapus",
+    "cloneSuccess": "Survei diduplikasi",
+    "actionFailed": "Tindakan gagal",
+    "loadFailed": "Gagal memuat daftar survei",
     "tabs": {
       "all": "Semua Survei",
       "mine": "Milik Saya"
@@ -86,6 +94,7 @@
     "download": "Unduh"
   },
   "surveyBuilder": {
+    "previewCardNote": "Formulir kartu: responden melihat satu pertanyaan per layar dengan bilah kemajuan. Semua isi tercantum di bawah.",
     "tabs": { "build": "Bangun", "preview": "Pratinjau", "publish": "Terbitkan" },
     "componentsTitle": "Komponen formulir",
     "back": "Kembali",
@@ -113,8 +122,15 @@
       "divider": "Pemisah",
       "pageBreak": "Pemisah Halaman"
     },
+    "save": "Simpan", "saving": "Menyimpan...", "saveSuccess": "Survei tersimpan", "saveFailed": "Gagal menyimpan survei",
+    "saved": "Tersimpan", "previewUnsaved": "Ada perubahan yang belum disimpan. Responden hanya melihat versi yang tersimpan.",
     "newForm": "Survei baru",
     "background": {
+      "remove": "Hapus latar",
+      "uploading": "Mengunggah...",
+      "uploadFailed": "Gagal mengunggah latar",
+      "tooLarge": "Gambar terlalu besar (maks 5MB)",
+      "uploadHint": "JPG, PNG, WEBP, GIF · maks 5MB",
       "imageTab": "Gambar",
       "layoutTab": "Tata Letak",
       "collaborateTab": "Kolaborasi",
@@ -191,7 +207,28 @@
     "previewEmpty": "Belum ada komponen. Tambahkan di tab Bangun untuk melihat pratinjaunya di sini.",
     "selectDate": "Pilih tanggal",
     "selectDateTime": "Pilih tanggal dan waktu",
+    "locked": {
+      "open": "Survei sedang dibuka, sehingga pertanyaan dan pengaturannya tidak dapat diubah lagi. Anda masih dapat menutup survei, membagikan tautan, mengubah publik/privat dan tanggal berakhir.",
+      "answered": "Survei sudah memiliki {{count}} tanggapan, sehingga pertanyaan dan pengaturannya tidak dapat diubah lagi (agar data jawaban tetap utuh). Anda masih dapat membagikan tautan, mengubah publik/privat dan tanggal berakhir.",
+      "cloneToEdit": "Duplikat untuk mengedit",
+      "saveRejected": "Tidak tersimpan: survei sudah dibuka atau sudah memiliki tanggapan sehingga tidak dapat diubah lagi. Duplikat survei untuk mengedit."
+    },
     "publish": {
+      "statusTitle": "Status survei",
+      "statusDesc": {"draft":"Draf — belum ada yang bisa mengisi. Terbitkan untuk membuka tautan.","open":"Terbuka — siapa pun yang punya tautan bisa mengisi.","closed":"Ditutup — tautan tidak lagi menerima jawaban.","archived":"Diarsipkan — tautan tidak lagi menerima jawaban."},
+      "publish": "Terbitkan",
+      "saveAndPublish": "Simpan & Terbitkan",
+      "closeSurvey": "Tutup survei",
+      "published": "Diterbitkan — tautan siap dibagikan",
+      "closed": "Survei ditutup",
+      "openWithUnsaved": "Ada perubahan yang belum disimpan. Responden tetap melihat versi sebelumnya sampai Anda menyimpan.",
+      "linkInactive": "Tautan hanya menerima jawaban saat survei terbuka. Terbitkan untuk membukanya.",
+      "saveForLink": "Simpan formulir untuk mendapatkan tautan dan kode QR.",
+      "openLink": "Buka tautan",
+      "linkCopied": "Tautan disalin",
+      "copyFailed": "Tidak dapat menyalin tautan",
+      "checkInComingSoon": "Tautan dan kode QR check-in akan tersedia di pembaruan berikutnya.",
+      "lygAppHint": "Responden membuka tautan dari LYG App. Masuk otomatis belum didukung — untuk sementara berfungsi seperti anonim.",
       "shareLinks": "Bagikan tautan",
       "shareLinksDesc": "Survei Anda akan dibagikan melalui tautan di bawah ini",
       "copyLink": "Salin tautan",
@@ -210,6 +247,81 @@
       "displayElapsedTime": "Tampilkan Waktu Berlalu",
       "surveyEndTime": "Waktu Berakhir Survei"
     }
+  },
+  "fill": {
+    "stepOf": "Langkah {{step}}/{{total}}",
+    "upload": {
+      "drop": "Klik atau seret file ke sini untuk mengunggah",
+      "hint": "Maks {{size}} per file, {{max}} file. Dilarang keras mengunggah data perusahaan atau file terlarang.",
+      "uploading": "Mengunggah...",
+      "waiting": "Mengunggah file...",
+      "failed": "Gagal mengunggah",
+      "remove": "Hapus file",
+      "tooLarge": "File terlalu besar",
+      "blocked": "Jenis file tidak diizinkan",
+      "tooMany": "Maksimal {{max}} file"
+    },
+    "selectPlaceholder": "-- Pilih --",
+    "clearSignature": "Hapus tanda tangan",
+    "requiredError": "Harap jawab pertanyaan ini.",
+    "error": {"notFound":"Survei tidak ditemukan","closed":"Survei ini tidak menerima jawaban","closedDesc":"Survei belum dibuka, sudah ditutup, atau sudah berakhir.","failed":"Tidak dapat memuat survei. Silakan coba lagi."},
+    "thankYou": "Terima kasih!",
+    "thankYouDesc": "Jawaban Anda telah dicatat.",
+    "submitAnother": "Kirim jawaban lain",
+    "endsAt": "Berakhir: {{date}}",
+    "elapsed": "Waktu: {{time}}",
+    "pageOf": "Halaman {{page}}/{{total}}",
+    "back": "Kembali",
+    "next": "Lanjut",
+    "submit": "Kirim",
+    "submitting": "Mengirim...",
+    "submitFailed": "Gagal mengirim. Silakan coba lagi."
+  },
+  "results": {
+    "title": "Hasil & statistik",
+    "tabs": {
+      "summary": "Ringkasan",
+      "responses": "Jawaban"
+    },
+    "kpi": {
+      "responses": "Jumlah jawaban",
+      "avgTime": "Waktu rata-rata",
+      "lastResponse": "Jawaban terbaru"
+    },
+    "perDay": "Jawaban per hari",
+    "dayTooltip": "{{date}}: {{count}} jawaban",
+    "barTooltip": "{{label}}: {{count}} ({{percent}}%)",
+    "ratingTooltip": "{{value}} poin: {{count}} jawaban",
+    "averageOf5": "Nilai rata-rata / 5",
+    "multipleHint": "Pilihan ganda — total persentase bisa lebih dari 100%.",
+    "answeredOf": "{{answered}}/{{total}} menjawab",
+    "noAnswers": "Belum ada yang menjawab pertanyaan ini.",
+    "moreInResponses": "{{count}} jawaban lainnya — lihat tab Jawaban.",
+    "filesUploaded": "{{count}} file diterima. Unduh dari tab Jawaban.",
+    "noResponses": "Belum ada jawaban",
+    "noResponsesHint": "Terbitkan survei dan bagikan tautannya untuk mulai menerima jawaban.",
+    "noMatch": "Tidak ada jawaban yang cocok.",
+    "loadFailed": "Tidak dapat memuat data",
+    "refresh": "Muat ulang",
+    "export": "Ekspor Excel",
+    "exporting": "Mengekspor...",
+    "download": "Unduh",
+    "downloadFailed": "Gagal mengunduh",
+    "searchPlaceholder": "Cari berdasarkan ID, nama, departemen...",
+    "responseTotal": "{{count}} jawaban",
+    "anonymous": "Anonim",
+    "notAnswered": "Tidak dijawab",
+    "signature": "Tanda tangan",
+    "col": {
+      "submittedAt": "Waktu kirim",
+      "respondent": "Responden",
+      "elapsed": "Waktu pengisian",
+      "answers": "Jawaban"
+    },
+    "delete": "Hapus jawaban",
+    "deleteTitle": "Hapus jawaban",
+    "deleteConfirm": "Jawaban ini beserta file lampirannya akan dihapus permanen. Lanjutkan?",
+    "deleted": "Jawaban dihapus"
   },
   "pollBuilder": {
     "enterFormName": "Masukkan nama formulir",

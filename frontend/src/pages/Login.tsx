@@ -88,7 +88,7 @@ export default function Login() {
       .refine((value) => parseAccount(value) !== null, {
         message: t('login.accountInvalid'),
       }),
-    password: z.string().min(6, t('login.passwordMin')),
+    password: z.string().min(4, t('login.passwordMin')),
   });
 
   const {
@@ -158,70 +158,70 @@ export default function Login() {
         <div className="overflow-hidden rounded-2xl border bg-card shadow-xl">
           <div className="h-1.5 bg-linear-to-r from-sky-400 via-sky-600 to-blue-600" />
           <div className="p-10">
-        {isCheckingSso ? (
-          <div className="flex flex-col items-center gap-3 py-8 text-center">
-            <Loader2 className="size-6 animate-spin text-blue-600" />
-            <p className="text-sm text-muted-foreground">{t('login.ssoChecking')}</p>
-          </div>
-        ) : (
-          <>
-        <div className="mb-8 flex flex-col items-center text-center">
-          <span className="mb-4 flex size-11 items-center justify-center rounded-xl bg-linear-to-br from-sky-500 to-blue-600 text-white shadow-md shadow-sky-600/30 ring-1 ring-sky-600/20">
-            <MessageSquareText className="size-5" strokeWidth={1.5} />
-          </span>
-          <h2 className="text-2xl font-bold tracking-tight">{t('login.welcomeBack')}</h2>
-          <p className="mt-2 text-sm text-muted-foreground">{t('login.trialNotice')}</p>
-        </div>
+            {isCheckingSso ? (
+              <div className="flex flex-col items-center gap-3 py-8 text-center">
+                <Loader2 className="size-6 animate-spin text-blue-600" />
+                <p className="text-sm text-muted-foreground">{t('login.ssoChecking')}</p>
+              </div>
+            ) : (
+              <>
+                <div className="mb-8 flex flex-col items-center text-center">
+                  <span className="mb-4 flex size-11 items-center justify-center rounded-xl bg-linear-to-br from-sky-500 to-blue-600 text-white shadow-md shadow-sky-600/30 ring-1 ring-sky-600/20">
+                    <MessageSquareText className="size-5" strokeWidth={1.5} />
+                  </span>
+                  <h2 className="text-2xl font-bold tracking-tight">{t('login.welcomeBack')}</h2>
+                  <p className="mt-2 text-sm text-muted-foreground">{t('login.trialNotice')}</p>
+                </div>
 
-        <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
-          <div className="flex flex-col gap-1.5">
-            <div className="relative">
-              <User className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                {...register('account')}
-                placeholder={t('login.username')}
-                aria-invalid={!!errors.account}
-                className="h-12 rounded-full px-5 pl-11"
-              />
-            </div>
-            {errors.account && (
-              <p className="pl-4 text-xs text-destructive">{errors.account.message}</p>
-            )}
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <div className="relative">
-              <Lock className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                {...register('password')}
-                type={showPassword ? 'text' : 'password'}
-                placeholder={t('login.password')}
-                aria-invalid={!!errors.password}
-                className="h-12 rounded-full px-5 pl-11 pr-11"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword((value) => !value)}
-                className="absolute top-1/2 right-4 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-              >
-                {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-              </button>
-            </div>
-            {errors.password && (
-              <p className="pl-4 text-xs text-destructive">{errors.password.message}</p>
-            )}
-          </div>
+                <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
+                  <div className="flex flex-col gap-1.5">
+                    <div className="relative">
+                      <User className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground" />
+                      <Input
+                        {...register('account')}
+                        placeholder={t('login.username')}
+                        aria-invalid={!!errors.account}
+                        className="h-12 rounded-full px-5 pl-11"
+                      />
+                    </div>
+                    {errors.account && (
+                      <p className="pl-4 text-xs text-destructive">{errors.account.message}</p>
+                    )}
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <div className="relative">
+                      <Lock className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground" />
+                      <Input
+                        {...register('password')}
+                        type={showPassword ? 'text' : 'password'}
+                        placeholder={t('login.password')}
+                        aria-invalid={!!errors.password}
+                        className="h-12 rounded-full px-5 pl-11 pr-11"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword((value) => !value)}
+                        className="absolute top-1/2 right-4 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                      >
+                        {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                      </button>
+                    </div>
+                    {errors.password && (
+                      <p className="pl-4 text-xs text-destructive">{errors.password.message}</p>
+                    )}
+                  </div>
 
-          <Button
-            type="submit"
-            disabled={isSubmitting}
-            className="h-12 w-full gap-2 rounded-full bg-blue-600 text-base text-white shadow-md shadow-blue-600/25 hover:bg-blue-700 hover:shadow-lg hover:shadow-blue-600/30"
-          >
-            {t('login.submit')}
-            <ArrowRight className="size-4" />
-          </Button>
-        </form>
-          </>
-        )}
+                  <Button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="h-12 w-full gap-2 rounded-full bg-blue-600 text-base text-white shadow-md shadow-blue-600/25 hover:bg-blue-700 hover:shadow-lg hover:shadow-blue-600/30"
+                  >
+                    {t('login.submit')}
+                    <ArrowRight className="size-4" />
+                  </Button>
+                </form>
+              </>
+            )}
           </div>
         </div>
       </div>

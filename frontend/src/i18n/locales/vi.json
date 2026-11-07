@@ -11,7 +11,7 @@
     "forgotPassword": "Quên mật khẩu?",
     "submit": "Đăng nhập",
     "usernameRequired": "Vui lòng nhập tài khoản.",
-    "passwordMin": "Mật khẩu phải có ít nhất 6 ký tự.",
+    "passwordMin": "Mật khẩu phải có ít nhất 4 ký tự.",
     "accountInvalid": "Tài khoản không hợp lệ. Định dạng: Nhà máy + Mã nhân viên (VD: LYV12345).",
     "invalidCredentials": "Sai tài khoản hoặc mật khẩu.",
     "accountNotFound": "Tài khoản này không tồn tại.",
@@ -23,6 +23,7 @@
     "signUp": "Đăng ký"
   },
   "common": {
+    "results": "Xem kết quả",
     "logout": "Đăng xuất",
     "toggleTheme": "Chuyển giao diện sáng/tối",
     "light": "Sáng",
@@ -46,6 +47,13 @@
     "noContentToPreview": "Chưa có nội dung để xem trước."
   },
   "home": {
+    "filterAll": "Tất cả",
+    "empty": "Chưa có khảo sát nào",
+    "archiveSuccess": "Đã lưu trữ khảo sát",
+    "deleteSuccess": "Đã xóa khảo sát",
+    "cloneSuccess": "Đã nhân bản khảo sát",
+    "actionFailed": "Thao tác thất bại",
+    "loadFailed": "Không tải được danh sách khảo sát",
     "tabs": {
       "all": "Tất cả khảo sát",
       "mine": "Của tôi"
@@ -86,12 +94,21 @@
     "download": "Tải xuống"
   },
   "surveyBuilder": {
-    "tabs": { "build": "Xây dựng", "preview": "Xem trước", "publish": "Xuất bản" },
+    "previewCardNote": "Form dạng thẻ: người điền sẽ thấy mỗi màn hình một câu hỏi, có thanh tiến trình. Bên dưới là toàn bộ nội dung.",
+    "tabs": {
+      "build": "Xây dựng",
+      "preview": "Xem trước",
+      "publish": "Xuất bản"
+    },
     "componentsTitle": "Thành phần form",
     "back": "Quay lại",
     "enterFormName": "Nhập tên form",
     "emptyCanvas": "Kéo hoặc bấm vào một thành phần bên trái để thêm vào khảo sát",
-    "groups": { "basic": "Thành phần cơ bản", "survey": "Thành phần khảo sát", "page": "Thành phần trang" },
+    "groups": {
+      "basic": "Thành phần cơ bản",
+      "survey": "Thành phần khảo sát",
+      "page": "Thành phần trang"
+    },
     "palette": {
       "heading": "Tiêu đề",
       "paragraph": "Đoạn văn",
@@ -113,8 +130,18 @@
       "divider": "Đường phân chia",
       "pageBreak": "Ngắt trang"
     },
+    "save": "Lưu",
+    "saving": "Đang lưu...",
+    "saveSuccess": "Đã lưu khảo sát",
+    "saveFailed": "Lưu thất bại",
+    "saved": "Đã lưu", "previewUnsaved": "Bạn có thay đổi chưa lưu. Người làm khảo sát sẽ chỉ thấy phiên bản đã lưu.",
     "newForm": "Khảo sát mới",
     "background": {
+      "remove": "Bỏ nền",
+      "uploading": "Đang tải lên...",
+      "uploadFailed": "Tải ảnh nền thất bại",
+      "tooLarge": "Ảnh quá lớn (tối đa 5MB)",
+      "uploadHint": "JPG, PNG, WEBP, GIF · tối đa 5MB",
       "imageTab": "Ảnh",
       "layoutTab": "Bố cục",
       "collaborateTab": "Cộng tác",
@@ -191,7 +218,28 @@
     "previewEmpty": "Chưa có thành phần nào. Thêm ở tab Xây dựng để xem trước.",
     "selectDate": "Chọn ngày",
     "selectDateTime": "Chọn ngày và giờ",
+    "locked": {
+      "open": "Khảo sát đang mở nên không thể sửa câu hỏi và cài đặt nữa. Bạn vẫn có thể đóng khảo sát, chia sẻ link, đổi công khai/riêng tư và ngày kết thúc.",
+      "answered": "Khảo sát đã có {{count}} câu trả lời nên không thể sửa câu hỏi và cài đặt nữa (để giữ nguyên dữ liệu đã thu). Bạn vẫn có thể chia sẻ link, đổi công khai/riêng tư và ngày kết thúc.",
+      "cloneToEdit": "Nhân bản để sửa",
+      "saveRejected": "Chưa lưu: khảo sát đã được mở hoặc đã có câu trả lời nên không thể sửa nữa. Hãy nhân bản để chỉnh sửa."
+    },
     "publish": {
+      "statusTitle": "Trạng thái khảo sát",
+      "statusDesc": {"draft":"Bản nháp — chưa ai có thể điền. Bấm Publish để mở link.","open":"Đang mở — mọi người có link đều có thể điền.","closed":"Đã đóng — link không còn nhận câu trả lời.","archived":"Đã lưu trữ — link không còn nhận câu trả lời."},
+      "publish": "Publish",
+      "saveAndPublish": "Lưu & Publish",
+      "closeSurvey": "Đóng khảo sát",
+      "published": "Đã publish — link đã sẵn sàng để chia sẻ",
+      "closed": "Đã đóng khảo sát",
+      "openWithUnsaved": "Bạn có thay đổi chưa lưu. Người điền vẫn đang thấy phiên bản cũ cho đến khi bạn bấm Lưu.",
+      "linkInactive": "Link chỉ nhận câu trả lời khi khảo sát đang mở. Bấm Publish để mở.",
+      "saveForLink": "Lưu form để tạo link chia sẻ và mã QR.",
+      "openLink": "Mở link",
+      "linkCopied": "Đã sao chép link",
+      "copyFailed": "Không sao chép được link",
+      "checkInComingSoon": "Link và mã QR check-in sẽ có ở bản cập nhật sau.",
+      "lygAppHint": "Người dùng mở link từ LYG App. Hiện chưa tự đăng nhập — tạm thời hoạt động như ẩn danh.",
       "shareLinks": "Chia sẻ liên kết",
       "shareLinksDesc": "Khảo sát của bạn sẽ được chia sẻ qua liên kết bên dưới",
       "copyLink": "Sao chép liên kết",
@@ -210,6 +258,81 @@
       "displayElapsedTime": "Hiển thị thời gian đã trôi qua",
       "surveyEndTime": "Thời gian kết thúc khảo sát"
     }
+  },
+  "fill": {
+    "stepOf": "Bước {{step}}/{{total}}",
+    "upload": {
+      "drop": "Bấm hoặc kéo thả tệp vào đây",
+      "hint": "Tối đa {{size}} mỗi tệp, {{max}} tệp. Nghiêm cấm tải lên dữ liệu công ty hoặc tệp bị cấm.",
+      "uploading": "Đang tải lên...",
+      "waiting": "Đang tải tệp...",
+      "failed": "Tải lên thất bại",
+      "remove": "Xóa tệp",
+      "tooLarge": "Tệp quá lớn",
+      "blocked": "Loại tệp không được phép",
+      "tooMany": "Tối đa {{max}} tệp"
+    },
+    "selectPlaceholder": "-- Chọn --",
+    "clearSignature": "Xóa chữ ký",
+    "requiredError": "Vui lòng trả lời câu hỏi này.",
+    "error": {"notFound":"Không tìm thấy khảo sát","closed":"Khảo sát hiện không nhận câu trả lời","closedDesc":"Khảo sát chưa được mở, đã đóng hoặc đã hết hạn.","failed":"Không tải được khảo sát. Vui lòng thử lại."},
+    "thankYou": "Cảm ơn bạn!",
+    "thankYouDesc": "Câu trả lời của bạn đã được ghi nhận.",
+    "submitAnother": "Gửi câu trả lời khác",
+    "endsAt": "Kết thúc: {{date}}",
+    "elapsed": "Thời gian: {{time}}",
+    "pageOf": "Trang {{page}}/{{total}}",
+    "back": "Quay lại",
+    "next": "Tiếp",
+    "submit": "Gửi",
+    "submitting": "Đang gửi...",
+    "submitFailed": "Gửi thất bại. Vui lòng thử lại."
+  },
+  "results": {
+    "title": "Kết quả & thống kê",
+    "tabs": {
+      "summary": "Tổng quan",
+      "responses": "Phản hồi"
+    },
+    "kpi": {
+      "responses": "Số phản hồi",
+      "avgTime": "Thời gian làm trung bình",
+      "lastResponse": "Phản hồi gần nhất"
+    },
+    "perDay": "Số phản hồi theo ngày",
+    "dayTooltip": "{{date}}: {{count}} phản hồi",
+    "barTooltip": "{{label}}: {{count}} ({{percent}}%)",
+    "ratingTooltip": "{{value}} điểm: {{count}} phản hồi",
+    "averageOf5": "Điểm trung bình / 5",
+    "multipleHint": "Câu nhiều lựa chọn — tổng phần trăm có thể lớn hơn 100%.",
+    "answeredOf": "{{answered}}/{{total}} người trả lời",
+    "noAnswers": "Chưa có ai trả lời câu này.",
+    "moreInResponses": "Còn {{count}} câu trả lời khác — xem ở tab Phản hồi.",
+    "filesUploaded": "Đã nhận {{count}} tệp. Tải về ở tab Phản hồi.",
+    "noResponses": "Chưa có phản hồi nào",
+    "noResponsesHint": "Publish khảo sát và chia sẻ link để bắt đầu nhận câu trả lời.",
+    "noMatch": "Không tìm thấy phản hồi phù hợp.",
+    "loadFailed": "Không tải được dữ liệu",
+    "refresh": "Làm mới",
+    "export": "Xuất Excel",
+    "exporting": "Đang xuất...",
+    "download": "Tải về",
+    "downloadFailed": "Tải về thất bại",
+    "searchPlaceholder": "Tìm theo số thẻ, họ tên, đơn vị...",
+    "responseTotal": "{{count}} phản hồi",
+    "anonymous": "Ẩn danh",
+    "notAnswered": "Không trả lời",
+    "signature": "Chữ ký",
+    "col": {
+      "submittedAt": "Thời gian gửi",
+      "respondent": "Người trả lời",
+      "elapsed": "Thời gian làm",
+      "answers": "Số câu trả lời"
+    },
+    "delete": "Xóa phản hồi",
+    "deleteTitle": "Xóa phản hồi",
+    "deleteConfirm": "Phản hồi này và các tệp đính kèm sẽ bị xóa vĩnh viễn. Tiếp tục?",
+    "deleted": "Đã xóa phản hồi"
   },
   "pollBuilder": {
     "enterFormName": "Nhập tên form",

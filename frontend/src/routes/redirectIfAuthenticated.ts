@@ -7,28 +7,19 @@ import { useAuthStore } from '@/stores/auth.store';
  * send them straight to the app instead of showing the login form again.
  */
 export async function redirectIfAuthenticated() {
-  const { accessToken, refreshToken, setUser, setAuth, clearAuth } = useAuthStore.getState();
+  const { accessToken, setUser, clearAuth } = useAuthStore.getState();
 
   if (!accessToken) {
     return null;
   }
 
   try {
+    // apiFetch refreshes an expired access token and retries on its own.
     const user = await authService.me();
     setUser(user);
     throw redirect('/');
   } catch (error) {
     if (error instanceof Response) throw error;
-  }
-
-  if (refreshToken) {
-    try {
-      const auth = await authService.refresh(refreshToken);
-      setAuth(auth);
-      throw redirect('/');
-    } catch (error) {
-      if (error instanceof Response) throw error;
-    }
   }
 
   clearAuth();

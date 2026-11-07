@@ -23,6 +23,7 @@
     "signUp": "Sign Up"
   },
   "common": {
+    "results": "View results",
     "logout": "Log out",
     "toggleTheme": "Toggle theme",
     "light": "Light",
@@ -46,6 +47,13 @@
     "noContentToPreview": "No content to preview yet."
   },
   "home": {
+    "filterAll": "All",
+    "empty": "No surveys yet",
+    "archiveSuccess": "Survey archived",
+    "deleteSuccess": "Survey deleted",
+    "cloneSuccess": "Survey cloned",
+    "actionFailed": "Action failed",
+    "loadFailed": "Failed to load surveys",
     "tabs": {
       "all": "All Surveys",
       "mine": "Mine"
@@ -86,6 +94,7 @@
     "download": "Download"
   },
   "surveyBuilder": {
+    "previewCardNote": "Card form: respondents see one question per screen with a progress bar. Everything is listed below.",
     "tabs": { "build": "Build", "preview": "Preview", "publish": "Publish" },
     "componentsTitle": "Form components",
     "back": "Back",
@@ -113,8 +122,15 @@
       "divider": "Divider",
       "pageBreak": "Page Break"
     },
+    "save": "Save", "saving": "Saving...", "saveSuccess": "Survey saved", "saveFailed": "Failed to save survey",
+    "saved": "Saved", "previewUnsaved": "You have unsaved changes. Respondents only see the saved version.",
     "newForm": "New form",
     "background": {
+      "remove": "Remove",
+      "uploading": "Uploading...",
+      "uploadFailed": "Background upload failed",
+      "tooLarge": "Image is too large (max 5MB)",
+      "uploadHint": "JPG, PNG, WEBP, GIF · up to 5MB",
       "imageTab": "Image",
       "layoutTab": "Layout",
       "collaborateTab": "Collaborate",
@@ -191,7 +207,29 @@
     "previewEmpty": "No components yet. Add some in the Build tab to preview them here.",
     "selectDate": "Select date",
     "selectDateTime": "Select date and time",
+    "locked": {
+      "open": "This survey is open, so its questions and settings can no longer be edited. You can still close it, share the link, change public/private and the end date.",
+      "answered_one": "This survey already has {{count}} response, so its questions and settings can no longer be edited (to keep the answers intact). You can still share the link, change public/private and the end date.",
+      "answered_other": "This survey already has {{count}} responses, so its questions and settings can no longer be edited (to keep the answers intact). You can still share the link, change public/private and the end date.",
+      "cloneToEdit": "Clone to edit",
+      "saveRejected": "Not saved: this survey is now open or has responses, so it can no longer be edited. Clone it to make changes."
+    },
     "publish": {
+      "statusTitle": "Survey status",
+      "statusDesc": {"draft":"Draft — nobody can respond yet. Publish to open the link.","open":"Open — anyone with the link can respond.","closed":"Closed — the link no longer accepts responses.","archived":"Archived — the link no longer accepts responses."},
+      "publish": "Publish",
+      "saveAndPublish": "Save & Publish",
+      "closeSurvey": "Close survey",
+      "published": "Published — the link is ready to share",
+      "closed": "Survey closed",
+      "openWithUnsaved": "You have unsaved changes. Respondents keep seeing the previous version until you save.",
+      "linkInactive": "The link only accepts responses while the survey is open. Publish to open it.",
+      "saveForLink": "Save the form to get a share link and QR code.",
+      "openLink": "Open link",
+      "linkCopied": "Link copied",
+      "copyFailed": "Could not copy the link",
+      "checkInComingSoon": "Check-in link and QR code are coming in a later update.",
+      "lygAppHint": "Respondents open the link from the LYG App. Automatic sign-in is not supported yet — it works like anonymous for now.",
       "shareLinks": "Share links",
       "shareLinksDesc": "Your survey will be shared through the link below",
       "copyLink": "Copy link",
@@ -210,6 +248,81 @@
       "displayElapsedTime": "Display Elapsed Time",
       "surveyEndTime": "Survey End Time"
     }
+  },
+  "fill": {
+    "stepOf": "Step {{step}}/{{total}}",
+    "upload": {
+      "drop": "Click or drag files here to upload",
+      "hint": "Up to {{size}} per file, {{max}} files. Uploading company data or banned files is strictly prohibited.",
+      "uploading": "Uploading...",
+      "waiting": "Uploading files...",
+      "failed": "Upload failed",
+      "remove": "Remove file",
+      "tooLarge": "File is too large",
+      "blocked": "File type not allowed",
+      "tooMany": "At most {{max}} files"
+    },
+    "selectPlaceholder": "-- Select --",
+    "clearSignature": "Clear signature",
+    "requiredError": "Please answer this question.",
+    "error": {"notFound":"Survey not found","closed":"This survey is not accepting responses","closedDesc":"The survey has not been opened yet, was closed, or has ended.","failed":"Could not load the survey. Please try again."},
+    "thankYou": "Thank you!",
+    "thankYouDesc": "Your response has been recorded.",
+    "submitAnother": "Submit another response",
+    "endsAt": "Ends: {{date}}",
+    "elapsed": "Time: {{time}}",
+    "pageOf": "Page {{page}}/{{total}}",
+    "back": "Back",
+    "next": "Next",
+    "submit": "Submit",
+    "submitting": "Submitting...",
+    "submitFailed": "Submission failed. Please try again."
+  },
+  "results": {
+    "title": "Results & statistics",
+    "tabs": {
+      "summary": "Summary",
+      "responses": "Responses"
+    },
+    "kpi": {
+      "responses": "Responses",
+      "avgTime": "Average time",
+      "lastResponse": "Latest response"
+    },
+    "perDay": "Responses per day",
+    "dayTooltip": "{{date}}: {{count}} responses",
+    "barTooltip": "{{label}}: {{count}} ({{percent}}%)",
+    "ratingTooltip": "{{value}} points: {{count}} responses",
+    "averageOf5": "Average score / 5",
+    "multipleHint": "Multiple choice — percentages can add up to more than 100%.",
+    "answeredOf": "{{answered}}/{{total}} answered",
+    "noAnswers": "Nobody has answered this question yet.",
+    "moreInResponses": "{{count}} more answers — see the Responses tab.",
+    "filesUploaded": "{{count}} files received. Download them from the Responses tab.",
+    "noResponses": "No responses yet",
+    "noResponsesHint": "Publish the survey and share its link to start collecting answers.",
+    "noMatch": "No matching responses.",
+    "loadFailed": "Could not load data",
+    "refresh": "Refresh",
+    "export": "Export Excel",
+    "exporting": "Exporting...",
+    "download": "Download",
+    "downloadFailed": "Download failed",
+    "searchPlaceholder": "Search by ID, name, department...",
+    "responseTotal": "{{count}} responses",
+    "anonymous": "Anonymous",
+    "notAnswered": "No answer",
+    "signature": "Signature",
+    "col": {
+      "submittedAt": "Submitted at",
+      "respondent": "Respondent",
+      "elapsed": "Time spent",
+      "answers": "Answers"
+    },
+    "delete": "Delete response",
+    "deleteTitle": "Delete response",
+    "deleteConfirm": "This response and its attached files will be permanently deleted. Continue?",
+    "deleted": "Response deleted"
   },
   "pollBuilder": {
     "enterFormName": "Enter form name",

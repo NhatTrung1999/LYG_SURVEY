@@ -27,13 +27,6 @@ export function login(payload: {
   });
 }
 
-export function refresh(refreshToken: string) {
-  return apiFetch<AuthResponse>('/auth/refresh', {
-    method: 'POST',
-    body: JSON.stringify({ refreshToken }),
-  });
-}
-
 /** SSO handoff from the company portal — `id` is the raw `?ID=` query value. */
 export function loginByToken(id: string) {
   return apiFetch<AuthResponse>('/auth/login-by-token', {

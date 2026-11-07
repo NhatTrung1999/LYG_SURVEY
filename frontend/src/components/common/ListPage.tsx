@@ -1,5 +1,6 @@
 import {
   Archive,
+  BarChart3,
   Copy,
   Eye,
   ListFilter,
@@ -28,6 +29,8 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -35,9 +38,10 @@ import { cn } from '@/lib/utils';
 import type { SurveyField } from '@/types/survey';
 import { SurveyPreviewDialog } from './SurveyPreviewDialog';
 
-export type ListPageAction = 'archive' | 'edit' | 'clone' | 'clear' | 'preview' | 'private';
+export type ListPageAction = 'results' | 'archive' | 'edit' | 'clone' | 'clear' | 'preview' | 'private';
 
 const ACTION_CONFIG: Record<ListPageAction, { icon: LucideIcon; labelKey: string; destructive?: boolean }> = {
+  results: { icon: BarChart3, labelKey: 'common.results' },
   archive: { icon: Archive, labelKey: 'common.archive' },
   edit: { icon: Pencil, labelKey: 'common.edit' },
   clone: { icon: Copy, labelKey: 'common.clone' },
@@ -65,6 +69,11 @@ export interface ListPageItem {
   private?: boolean;
 }
 
+export interface ListPageFilterOption {
+  value: string;
+  label: string;
+}
+
 interface ListPageProps {
   icon: LucideIcon;
   title: string;
@@ -72,6 +81,13 @@ interface ListPageProps {
   items: ListPageItem[];
   createLabel?: string;
   filterLabel?: string;
+  // When given, the filter button opens a single-choice menu of these options.
+  // The first option is treated as "no filter" (no active-dot on the button).
+  filterOptions?: ListPageFilterOption[];
+  filterValue?: string;
+  onFilterChange?: (value: string) => void;
+  loading?: boolean;
+  emptyLabel?: string;
   moreLabel?: string;
   actions?: ListPageAction[];
   onCreate?: () => void;
@@ -80,6 +96,7 @@ interface ListPageProps {
   onEdit?: (id: string) => void;
   onArchive?: (id: string) => void;
   onTogglePrivate?: (id: string) => void;
+  onResults?: (id: string) => void;
   onItemClick?: (id: string) => void;
 }
 
@@ -90,6 +107,11 @@ export function ListPage({
   items,
   createLabel,
   filterLabel,
+  filterOptions,
+  filterValue,
+  onFilterChange,
+  loading = false,
+  emptyLabel,
   moreLabel,
   actions = [],
   onCreate,
@@ -98,6 +120,7 @@ export function ListPage({
   onEdit,
   onArchive,
   onTogglePrivate,
+  onResults,
   onItemClick,
 }: ListPageProps) {
   const { t } = useTranslation();
@@ -113,15 +136,39 @@ export function ListPage({
         </div>
         {(filterLabel || createLabel) && (
           <div className="flex items-center gap-2">
-            {filterLabel && (
-              <Button
-                variant="outline"
-                className="size-11 rounded-full border-muted-foreground/20 shadow-sm transition-all hover:border-muted-foreground/40 hover:bg-muted [&_svg]:size-4"
-                aria-label={filterLabel}
-              >
-                <ListFilter />
-              </Button>
-            )}
+            {filterLabel &&
+              (() => {
+                const filterButton = (
+                  <Button
+                    variant="outline"
+                    className="relative size-11 rounded-full border-muted-foreground/20 shadow-sm transition-all hover:border-muted-foreground/40 hover:bg-muted [&_svg]:size-4"
+                    aria-label={filterLabel}
+                  >
+                    <ListFilter />
+                    {filterOptions && filterValue !== filterOptions[0]?.value && (
+                      <span className="absolute top-2 right-2 size-2 rounded-full bg-blue-600" />
+                    )}
+                  </Button>
+                );
+                if (!filterOptions) return filterButton;
+                return (
+                  <DropdownMenu>
+                    <DropdownMenuTrigger render={filterButton} />
+                    <DropdownMenuContent align="end" className="w-44 p-1.5">
+                      <DropdownMenuRadioGroup
+                        value={filterValue}
+                        onValueChange={(value) => onFilterChange?.(value as string)}
+                      >
+                        {filterOptions.map((option) => (
+                          <DropdownMenuRadioItem key={option.value} value={option.value} className="rounded-lg py-2">
+                            {option.label}
+                          </DropdownMenuRadioItem>
+                        ))}
+                      </DropdownMenuRadioGroup>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                );
+              })()}
             {createLabel && (
               <Button
                 onClick={onCreate}
@@ -137,6 +184,20 @@ export function ListPage({
 
       <div className="flex-1 overflow-y-auto p-4">
         <div className="flex flex-col gap-2">
+          {loading &&
+            items.length === 0 &&
+            Array.from({ length: 4 }, (_, i) => (
+              <div key={i} className="flex items-center gap-3 rounded-xl border p-4">
+                <div className="size-10 shrink-0 animate-pulse rounded-xl bg-muted" />
+                <div className="flex-1 space-y-2">
+                  <div className="h-3.5 w-1/3 animate-pulse rounded bg-muted" />
+                  <div className="h-3 w-1/4 animate-pulse rounded bg-muted" />
+                </div>
+              </div>
+            ))}
+          {!loading && items.length === 0 && emptyLabel && (
+            <p className="py-16 text-center text-sm text-muted-foreground">{emptyLabel}</p>
+          )}
           {items.map((item) => (
             <div
               key={item.id}
@@ -210,6 +271,7 @@ export function ListPage({
                           archive: () => onArchive?.(item.id),
                           preview: () => setPreviewItem(item),
                           private: () => onTogglePrivate?.(item.id),
+                          results: () => onResults?.(item.id),
                         };
                         return (
                           <DropdownMenuItem

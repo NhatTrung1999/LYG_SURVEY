@@ -43,7 +43,7 @@ model Survey {
   usedCount      Int @default(0)
 
   // Background panel (Image / Layout / Collaborate tabs)
-  backgroundImageUrl String?
+  backgroundImageUrl String? @db.NVarChar(Max)
   transparent        Boolean @default(false)
   /// 'classic' | 'card'
   layout             String  @default("classic")
@@ -54,7 +54,7 @@ model Survey {
   whoFillOut         String    @default("lyGroup")
   /// Serialized JSON string array of the surveyor-info fields required when
   /// whoFillOut = 'lyGroup', e.g. ["Person_ID","Person_Name","Department_Name","Factory"]
-  surveyorInfoFields String?
+  surveyorInfoFields String?   @db.NVarChar(Max)
   displayElapsedTime Boolean   @default(true)
   showEndTime        Boolean   @default(false)
   endDate            DateTime?
@@ -95,13 +95,13 @@ model SurveyField {
   titleUnderline Boolean @default(false)
 
   /// Serialized JSON: heading-only display props (title/subtitle/align/colors/fontSize/style)
-  headingProps   String?
+  headingProps   String? @db.NVarChar(Max)
   /// Serialized JSON: paragraph-only display props (align/color/fontSize/style)
-  paragraphProps String?
+  paragraphProps String? @db.NVarChar(Max)
   /// Serialized JSON: the rest of the per-type settings bag (options list,
   /// image/video width+align, table questions/answers, options tree,
   /// signature title color, date "time" toggle, ...)
-  props          String?
+  props          String? @db.NVarChar(Max)
 
   answers SurveyAnswer[]
 
@@ -130,6 +130,10 @@ model SurveyResponse {
   submittedByUserId  String?
   submittedByFactory String?
 
+  /// Serialized JSON of the surveyor-info inputs when whoFillOut = 'lyGroup',
+  /// keyed by Survey.surveyorInfoFields, e.g. {"Person_ID":"123","Person_Name":"..."}
+  surveyorInfo String? @db.NVarChar(Max)
+
   submittedAt    DateTime @default(now())
   elapsedSeconds Int?
 
@@ -149,7 +153,7 @@ model SurveyAnswer {
 
   /// Serialized JSON: plain text, selected option(s), uploaded file URL,
   /// signature image URL... shape depends on the field's type.
-  value String?
+  value String? @db.NVarChar(Max)
 
   @@index([responseId])
   @@index([fieldId])
@@ -182,7 +186,7 @@ model Poll {
 
   /// 'lyGroup' | 'lygApp' (no anonymous option for polls)
   whoFillOut         String  @default("lyGroup")
-  surveyorInfoFields String?
+  surveyorInfoFields String? @db.NVarChar(Max)
 
   createdByUserId  String
   createdByFactory String
@@ -291,8 +295,8 @@ model LoginHistory {
   factory String
 
   /// 'password' | 'sso'
-  loginMethod String
-  success     Boolean
+  loginMethod   String
+  success       Boolean
   /// Populated only when success = false, e.g. "Invalid password", "Account not found", "Account is locked".
   failureReason String?
 

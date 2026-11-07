@@ -5,6 +5,9 @@ import { AppService } from './app.service';
 import { AuthModule } from './auth/auth.module';
 import { HrisModule } from './hris/hris.module';
 import { PrismaModule } from './prisma/prisma.module';
+import { PublicSurveysModule } from './public-surveys/public-surveys.module';
+import { SurveyResultsModule } from './survey-results/survey-results.module';
+import { SurveysModule } from './surveys/surveys.module';
 
 @Module({
   imports: [
@@ -12,6 +15,9 @@ import { PrismaModule } from './prisma/prisma.module';
     PrismaModule,
     HrisModule,
     AuthModule,
+    SurveysModule,
+    PublicSurveysModule,
+    SurveyResultsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

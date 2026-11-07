@@ -1,20 +1,24 @@
-import { UserPlus, Upload } from 'lucide-react';
-import { useState } from 'react';
+import { Check, Loader2, UserPlus, Upload, X } from 'lucide-react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Input } from '@/components/ui/input';
 import { SlidingToggle } from '@/components/ui/sliding-toggle';
+import { toast } from '@/components/ui/toast';
+import {
+  BACKGROUND_ACCEPT,
+  BACKGROUND_PRESETS,
+  backgroundStyle,
+  MAX_BACKGROUND_BYTES,
+  presetValue,
+} from '@/lib/surveyBackground';
 import { cn } from '@/lib/utils';
+import { uploadBackground } from '@/services/survey.service';
 
-// Decorative placeholders for the photo library grid — no real assets/upload
-// wired up yet, this whole panel is visual-only until the Publish phase.
-const PLACEHOLDER_SWATCHES = [
-  'from-slate-700 to-slate-900',
-  'from-amber-200 to-orange-300',
-  'from-emerald-700 to-teal-900',
-  'from-sky-200 to-blue-300',
-  'from-rose-200 to-pink-300',
-  'from-stone-400 to-stone-600',
-];
+export interface BackgroundValue {
+  backgroundImageUrl: string | null;
+  transparent: boolean;
+  layout: 'classic' | 'card';
+}
 
 function TransparentSwatch() {
   return (
@@ -61,10 +65,40 @@ function LayoutPreviewCard() {
   );
 }
 
-export function BackgroundPanel() {
+export function BackgroundPanel({
+  value,
+  onChange,
+}: {
+  value: BackgroundValue;
+  onChange: (patch: Partial<BackgroundValue>) => void;
+}) {
   const { t } = useTranslation();
   const [tab, setTab] = useState<'image' | 'layout' | 'collaborate'>('image');
-  const [layout, setLayout] = useState<'classic' | 'card'>('classic');
+  const layout = value.layout;
+  const setLayout = (next: 'classic' | 'card') => onChange({ layout: next });
+  const [uploading, setUploading] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const current = value.backgroundImageUrl;
+
+  async function handleFile(file: File | undefined) {
+    if (!file) return;
+    if (file.size > MAX_BACKGROUND_BYTES) {
+      toast.add({ title: t('surveyBuilder.background.tooLarge'), type: 'error' });
+      return;
+    }
+    setUploading(true);
+    try {
+      const { url } = await uploadBackground(file);
+      onChange({ backgroundImageUrl: url });
+    } catch (error) {
+      toast.add({
+        title: error instanceof Error ? error.message : t('surveyBuilder.background.uploadFailed'),
+        type: 'error',
+      });
+    } finally {
+      setUploading(false);
+    }
+  }
 
   return (
     <div className="flex-1 overflow-y-auto p-4">
@@ -85,30 +119,84 @@ export function BackgroundPanel() {
         <>
           <button
             type="button"
-            className="mb-3 flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium transition-colors hover:border-muted-foreground/30 hover:bg-muted"
+            aria-pressed={value.transparent}
+            onClick={() => onChange({ transparent: !value.transparent })}
+            className={cn(
+              'mb-3 flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium transition-colors hover:border-muted-foreground/30 hover:bg-muted',
+              value.transparent && 'border-blue-500 bg-blue-50/60 text-blue-700 dark:bg-blue-950/30 dark:text-blue-300',
+            )}
           >
             <TransparentSwatch />
             {t('surveyBuilder.background.transparent')}
+            {value.transparent && <Check className="ml-auto size-4" />}
           </button>
 
-          {/* Not wired up yet — real upload lands in the Publish phase. */}
+          {/* Current background, with a way to clear it */}
+          {current && (
+            <div
+              className="relative mb-3 aspect-video w-full overflow-hidden rounded-xl border"
+              style={backgroundStyle(current)}
+            >
+              <button
+                type="button"
+                onClick={() => onChange({ backgroundImageUrl: null })}
+                aria-label={t('surveyBuilder.background.remove')}
+                className="absolute top-2 right-2 flex items-center gap-1 rounded-full bg-black/60 px-2.5 py-1 text-xs font-medium text-white hover:bg-black/75"
+              >
+                <X className="size-3.5" />
+                {t('surveyBuilder.background.remove')}
+              </button>
+            </div>
+          )}
+
           <button
             type="button"
-            className="mb-4 flex h-28 w-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-muted-foreground/30 bg-muted/20 text-sm font-medium text-muted-foreground transition-colors hover:border-blue-400 hover:bg-blue-50/50 hover:text-blue-600"
+            onClick={() => fileRef.current?.click()}
+            disabled={uploading}
+            className="mb-1 flex h-28 w-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-muted-foreground/30 bg-muted/20 text-sm font-medium text-muted-foreground transition-colors hover:border-blue-400 hover:bg-blue-50/50 hover:text-blue-600 disabled:opacity-60"
           >
             <span className="flex size-9 items-center justify-center rounded-full bg-background shadow-sm ring-1 ring-black/5">
-              <Upload className="size-4" />
+              {uploading ? <Loader2 className="size-4 animate-spin" /> : <Upload className="size-4" />}
             </span>
-            {t('surveyBuilder.background.upload')}
+            {uploading ? t('surveyBuilder.background.uploading') : t('surveyBuilder.background.upload')}
           </button>
+          <p className="mb-4 text-center text-xs text-muted-foreground">{t('surveyBuilder.background.uploadHint')}</p>
+          <input
+            ref={fileRef}
+            type="file"
+            accept={BACKGROUND_ACCEPT}
+            className="hidden"
+            onChange={(e) => {
+              void handleFile(e.target.files?.[0]);
+              e.target.value = '';
+            }}
+          />
 
           <div className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
             {t('surveyBuilder.background.photoLibrary')}
           </div>
           <div className="grid grid-cols-2 gap-2">
-            {PLACEHOLDER_SWATCHES.map((gradient, i) => (
-              <button key={i} type="button" className={cn('aspect-video rounded-lg bg-linear-to-br', gradient)} />
-            ))}
+            {BACKGROUND_PRESETS.map((preset) => {
+              const selected = current === presetValue(preset.key);
+              return (
+                <button
+                  key={preset.key}
+                  type="button"
+                  aria-pressed={selected}
+                  aria-label={preset.key}
+                  onClick={() => onChange({ backgroundImageUrl: presetValue(preset.key) })}
+                  className={cn(
+                    'relative aspect-video rounded-lg ring-offset-2 ring-offset-background transition-shadow',
+                    selected ? 'ring-2 ring-blue-500' : 'hover:ring-2 hover:ring-muted-foreground/30',
+                  )}
+                  style={{ backgroundImage: preset.css }}
+                >
+                  {selected && (
+                    <Check className="absolute top-1.5 right-1.5 size-4 rounded-full bg-blue-600 p-0.5 text-white" />
+                  )}
+                </button>
+              );
+            })}
           </div>
         </>
       )}

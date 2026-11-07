@@ -1,3 +1,5 @@
+import { createId } from '@/lib/utils';
+
 export type PollQuestionType = 'singleChoice' | 'multipleChoice';
 
 export interface PollQuestion {
@@ -8,5 +10,5 @@ export interface PollQuestion {
 }
 
 export function createPollQuestion(type: PollQuestionType): PollQuestion {
-  return { id: crypto.randomUUID(), type, label: '', options: ['', ''] };
+  return { id: createId(), type, label: '', options: ['', ''] };
 }

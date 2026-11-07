@@ -1,8 +1,11 @@
 import { ClipboardList } from 'lucide-react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { ListPage } from '@/components/common/ListPage';
-import { useSurveysStore, type SurveyRow, type SurveyStatus } from '@/stores/surveys.store';
+import { toast } from '@/components/ui/toast';
+import { cloneSurvey, deleteSurvey, updateSurveyStatus } from '@/services/survey.service';
+import { toSurveyRow, useSurveysStore, type SurveyStatus } from '@/stores/surveys.store';
 
 const STATUS_STYLES: Record<SurveyStatus, { labelKey: string; dot: string; text: string; bg: string }> = {
   open: { labelKey: 'home.status.open', dot: 'bg-emerald-500', text: 'text-emerald-700', bg: 'bg-emerald-50' },
@@ -14,13 +17,30 @@ const STATUS_STYLES: Record<SurveyStatus, { labelKey: string; dot: string; text:
   archived: { labelKey: 'home.status.closed', dot: 'bg-red-500', text: 'text-red-700', bg: 'bg-red-50' },
 };
 
+type StatusFilter = 'all' | Exclude<SurveyStatus, 'archived'>;
+
 export default function Home() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const allSurveys = useSurveysStore((state) => state.surveys);
+  const loading = useSurveysStore((state) => state.loading);
   const setSurveys = useSurveysStore((state) => state.setSurveys);
-  const surveys = allSurveys.filter((survey) => survey.status !== 'archived');
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
+
+  const activeSurveys = allSurveys.filter((survey) => survey.status !== 'archived');
+  const surveys =
+    statusFilter === 'all' ? activeSurveys : activeSurveys.filter((survey) => survey.status === statusFilter);
   const formatNumber = (n: number) => new Intl.NumberFormat(`${i18n.language}-u-nu-latn`).format(n);
+
+  // Runs an API call and reports failure as a toast; success toast is optional.
+  async function run(action: () => Promise<void>, successKey: string) {
+    try {
+      await action();
+      toast.add({ title: t(successKey), type: 'success' });
+    } catch (error) {
+      toast.add({ title: error instanceof Error ? error.message : t('home.actionFailed'), type: 'error' });
+    }
+  }
 
   return (
     <ListPage
@@ -31,47 +51,51 @@ export default function Home() {
         formatted: formatNumber(surveys.length),
       })}
       filterLabel={t('home.filter')}
+      filterOptions={[
+        { value: 'all', label: t('home.filterAll') },
+        { value: 'open', label: t('home.status.open') },
+        { value: 'draft', label: t('home.status.draft') },
+        { value: 'closed', label: t('home.status.closed') },
+      ]}
+      filterValue={statusFilter}
+      onFilterChange={(value) => setStatusFilter(value as StatusFilter)}
+      loading={loading}
+      emptyLabel={t('home.empty')}
       createLabel={t('home.createSurvey')}
-      onCreate={() => {
-        const newSurvey: SurveyRow = {
-          id: crypto.randomUUID(),
-          title: t('surveyBuilder.newForm'),
-          responses: 0,
-          updatedAt: t('common.justNow'),
-          status: 'draft',
-        };
-        setSurveys((prev) => [newSurvey, ...prev]);
-        navigate('/surveys/new', { state: { surveyId: newSurvey.id, formName: newSurvey.title } });
-      }}
+      // No row is added here: the survey only exists (and joins the list) once
+      // the builder's Save creates it in the database.
+      onCreate={() => navigate('/surveys/new', { state: { formName: t('surveyBuilder.newForm') } })}
       moreLabel={t('home.moreOptions')}
-      actions={['archive', 'edit', 'clone', 'clear']}
+      actions={['results', 'edit', 'clone', 'archive', 'clear']}
+      onResults={(id) => navigate(`/surveys/${id}/results`)}
+      onItemClick={(id) => navigate(`/surveys/${id}/results`)}
       onEdit={(id) => {
         const survey = surveys.find((s) => s.id === id);
         navigate('/surveys/new', { state: { surveyId: id, formName: survey?.title ?? '' } });
       }}
       onArchive={(id) =>
-        setSurveys((prev) =>
-          prev.map((survey) =>
-            survey.id === id ? { ...survey, status: 'archived', updatedAt: t('common.justNow') } : survey,
-          ),
-        )
+        run(async () => {
+          const updated = await updateSurveyStatus(id, 'archived');
+          setSurveys((prev) => prev.map((s) => (s.id === id ? toSurveyRow(updated, i18n.language) : s)));
+        }, 'home.archiveSuccess')
       }
-      onClear={(id) => setSurveys((prev) => prev.filter((survey) => survey.id !== id))}
+      onClear={(id) =>
+        run(async () => {
+          await deleteSurvey(id);
+          setSurveys((prev) => prev.filter((s) => s.id !== id));
+        }, 'home.deleteSuccess')
+      }
       onClone={(id) =>
-        setSurveys((prev) => {
-          const index = prev.findIndex((survey) => survey.id === id);
-          if (index === -1) return prev;
-          const original = prev[index];
-          const clone: SurveyRow = {
-            ...original,
-            id: crypto.randomUUID(),
-            title: `${original.title} (${t('common.copySuffix')})`,
-            updatedAt: t('common.justNow'),
-          };
-          const next = [...prev];
-          next.splice(index + 1, 0, clone);
-          return next;
-        })
+        run(async () => {
+          const original = allSurveys.find((s) => s.id === id);
+          const copy = await cloneSurvey(id, original && `${original.title} (${t('common.copySuffix')})`);
+          setSurveys((prev) => {
+            const next = [...prev];
+            const index = next.findIndex((s) => s.id === id);
+            next.splice(index + 1, 0, toSurveyRow(copy, i18n.language));
+            return next;
+          });
+        }, 'home.cloneSuccess')
       }
       items={surveys.map((survey) => {
         const style = STATUS_STYLES[survey.status];
@@ -84,6 +108,7 @@ export default function Home() {
             formatted: formatNumber(survey.responses),
           })} · ${t('home.updated')} ${survey.updatedAt}`,
           badge: { label: t(style.labelKey), dot: style.dot, text: style.text, bg: style.bg },
+          fields: survey.fields,
         };
       })}
     />

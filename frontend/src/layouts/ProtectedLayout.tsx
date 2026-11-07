@@ -1,9 +1,27 @@
+import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Outlet } from 'react-router';
 import { AppHeader } from '@/components/common/AppHeader';
 import { AppSidebar } from '@/components/common/AppSidebar';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
+import { toast } from '@/components/ui/toast';
+import { useSurveysStore } from '@/stores/surveys.store';
 
 export default function ProtectedLayout() {
+  const { t, i18n } = useTranslation();
+  const fetchSurveys = useSurveysStore((state) => state.fetchSurveys);
+
+  // Load the survey list once after login; every list page reads from the store.
+  useEffect(() => {
+    fetchSurveys(i18n.language).catch((error: unknown) => {
+      toast.add({
+        title: error instanceof Error ? error.message : t('home.loadFailed'),
+        type: 'error',
+      });
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only on mount
+  }, []);
+
   return (
     <SidebarProvider
       defaultOpen={false}

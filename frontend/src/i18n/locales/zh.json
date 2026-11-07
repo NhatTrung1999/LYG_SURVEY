@@ -23,6 +23,7 @@
     "signUp": "注册"
   },
   "common": {
+    "results": "查看结果",
     "logout": "登出",
     "toggleTheme": "切换主题",
     "light": "浅色",
@@ -46,6 +47,13 @@
     "noContentToPreview": "暂无可预览的内容。"
   },
   "home": {
+    "filterAll": "全部",
+    "empty": "暂无调查问卷",
+    "archiveSuccess": "问卷已归档",
+    "deleteSuccess": "问卷已删除",
+    "cloneSuccess": "问卷已复制",
+    "actionFailed": "操作失败",
+    "loadFailed": "无法加载调查问卷列表",
     "tabs": {
       "all": "所有调查",
       "mine": "我的"
@@ -86,6 +94,7 @@
     "download": "下载"
   },
   "surveyBuilder": {
+    "previewCardNote": "卡片式表单：填写者每屏看到一个问题，并带有进度条。以下列出全部内容。",
     "tabs": { "build": "构建", "preview": "预览", "publish": "发布" },
     "componentsTitle": "表单组件",
     "back": "返回",
@@ -113,8 +122,15 @@
       "divider": "分隔线",
       "pageBreak": "分页"
     },
+    "save": "保存", "saving": "正在保存...", "saveSuccess": "问卷已保存", "saveFailed": "保存失败",
+    "saved": "已保存", "previewUnsaved": "您有未保存的更改。填写者只能看到已保存的版本。",
     "newForm": "新建调查问卷",
     "background": {
+      "remove": "移除背景",
+      "uploading": "正在上传...",
+      "uploadFailed": "背景上传失败",
+      "tooLarge": "图片过大（最大 5MB）",
+      "uploadHint": "JPG、PNG、WEBP、GIF · 最大 5MB",
       "imageTab": "图片",
       "layoutTab": "布局",
       "collaborateTab": "协作",
@@ -191,7 +207,28 @@
     "previewEmpty": "还没有组件。请在“构建”标签中添加以在此预览。",
     "selectDate": "选择日期",
     "selectDateTime": "选择日期和时间",
+    "locked": {
+      "open": "问卷正在开放中，问题和设置已无法修改。您仍可以关闭问卷、分享链接、更改公开/私密和截止时间。",
+      "answered": "问卷已有 {{count}} 份回复，问题和设置已无法修改（以保持已收集的数据不变）。您仍可以分享链接、更改公开/私密和截止时间。",
+      "cloneToEdit": "复制后编辑",
+      "saveRejected": "未保存：问卷已开放或已有回复，无法再修改。请复制后再编辑。"
+    },
     "publish": {
+      "statusTitle": "问卷状态",
+      "statusDesc": {"draft":"草稿 — 尚无人可填写。点击发布以开放链接。","open":"开放中 — 拥有链接的人都可以填写。","closed":"已关闭 — 链接不再接受回复。","archived":"已归档 — 链接不再接受回复。"},
+      "publish": "发布",
+      "saveAndPublish": "保存并发布",
+      "closeSurvey": "关闭问卷",
+      "published": "已发布 — 链接可以分享了",
+      "closed": "问卷已关闭",
+      "openWithUnsaved": "您有未保存的更改。在您保存之前，填写者仍看到旧版本。",
+      "linkInactive": "只有问卷开放时链接才接受回复。点击发布以开放。",
+      "saveForLink": "保存表单以获取分享链接和二维码。",
+      "openLink": "打开链接",
+      "linkCopied": "链接已复制",
+      "copyFailed": "无法复制链接",
+      "checkInComingSoon": "签到链接和二维码将在后续更新中提供。",
+      "lygAppHint": "填写者从 LYG App 打开链接。暂不支持自动登录，目前与匿名相同。",
       "shareLinks": "分享链接",
       "shareLinksDesc": "您的调查问卷将通过以下链接分享",
       "copyLink": "复制链接",
@@ -210,6 +247,81 @@
       "displayElapsedTime": "显示已用时间",
       "surveyEndTime": "调查结束时间"
     }
+  },
+  "fill": {
+    "stepOf": "第 {{step}}/{{total}} 步",
+    "upload": {
+      "drop": "点击或拖拽文件到此处上传",
+      "hint": "每个文件最大 {{size}}，最多 {{max}} 个。严禁上传公司数据或违禁文件。",
+      "uploading": "正在上传...",
+      "waiting": "正在上传文件...",
+      "failed": "上传失败",
+      "remove": "删除文件",
+      "tooLarge": "文件过大",
+      "blocked": "不允许的文件类型",
+      "tooMany": "最多 {{max}} 个文件"
+    },
+    "selectPlaceholder": "-- 请选择 --",
+    "clearSignature": "清除签名",
+    "requiredError": "请回答此问题。",
+    "error": {"notFound":"找不到问卷","closed":"此问卷目前不接受回复","closedDesc":"问卷尚未开放、已关闭或已过期。","failed":"无法加载问卷，请重试。"},
+    "thankYou": "谢谢！",
+    "thankYouDesc": "您的回复已记录。",
+    "submitAnother": "再提交一份回复",
+    "endsAt": "截止：{{date}}",
+    "elapsed": "用时：{{time}}",
+    "pageOf": "第 {{page}}/{{total}} 页",
+    "back": "上一步",
+    "next": "下一步",
+    "submit": "提交",
+    "submitting": "正在提交...",
+    "submitFailed": "提交失败，请重试。"
+  },
+  "results": {
+    "title": "结果与统计",
+    "tabs": {
+      "summary": "概览",
+      "responses": "回复"
+    },
+    "kpi": {
+      "responses": "回复数",
+      "avgTime": "平均用时",
+      "lastResponse": "最近回复"
+    },
+    "perDay": "每日回复数",
+    "dayTooltip": "{{date}}：{{count}} 份回复",
+    "barTooltip": "{{label}}：{{count}}（{{percent}}%）",
+    "ratingTooltip": "{{value}} 分：{{count}} 份回复",
+    "averageOf5": "平均分 / 5",
+    "multipleHint": "多选题 — 百分比合计可能超过 100%。",
+    "answeredOf": "{{answered}}/{{total}} 人回答",
+    "noAnswers": "还没有人回答此题。",
+    "moreInResponses": "还有 {{count}} 条回答 — 请在“回复”标签查看。",
+    "filesUploaded": "已收到 {{count}} 个文件，可在“回复”标签下载。",
+    "noResponses": "暂无回复",
+    "noResponsesHint": "发布问卷并分享链接即可开始收集回答。",
+    "noMatch": "没有符合条件的回复。",
+    "loadFailed": "无法加载数据",
+    "refresh": "刷新",
+    "export": "导出 Excel",
+    "exporting": "正在导出...",
+    "download": "下载",
+    "downloadFailed": "下载失败",
+    "searchPlaceholder": "按工号、姓名、部门搜索...",
+    "responseTotal": "{{count}} 份回复",
+    "anonymous": "匿名",
+    "notAnswered": "未回答",
+    "signature": "签名",
+    "col": {
+      "submittedAt": "提交时间",
+      "respondent": "回答者",
+      "elapsed": "用时",
+      "answers": "回答数"
+    },
+    "delete": "删除回复",
+    "deleteTitle": "删除回复",
+    "deleteConfirm": "此回复及其附件将被永久删除。是否继续？",
+    "deleted": "回复已删除"
   },
   "pollBuilder": {
     "enterFormName": "输入表单名称",

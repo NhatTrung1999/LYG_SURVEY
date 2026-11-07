@@ -1,5 +1,5 @@
 import { useDroppable } from '@dnd-kit/core';
-import { rectSortingStrategy, SortableContext, useSortable } from '@dnd-kit/sortable';
+import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import {
   CalendarDays,
@@ -26,25 +26,10 @@ import {
   type FieldProps,
   type OptionNode,
   type SurveyField,
-  type SurveyFieldType,
   type TextAlign,
 } from '@/types/survey';
 
 export const CANVAS_DROPPABLE_ID = 'canvas';
-
-// Mirrors PreviewTab's grouping — these types always take the full row width,
-// everything else pairs up two-per-row in the canvas grid.
-const FULL_ROW_TYPES = new Set<SurveyFieldType>([
-  'heading',
-  'paragraph',
-  'divider',
-  'pageBreak',
-  'image',
-  'video',
-  'inputTable',
-  'evaluateImportant',
-  'options',
-]);
 
 interface BuildCanvasProps {
   fields: SurveyField[];
@@ -53,6 +38,8 @@ interface BuildCanvasProps {
   onDeselect: () => void;
   onUpdateField: (id: string, patch: Partial<SurveyField>) => void;
   onRemove: (id: string) => void;
+  /** Locked survey: fields can still be selected to inspect, but not edited, moved or removed. */
+  readOnly?: boolean;
 }
 
 function titleStyleToCss(style: { bold: boolean; italic: boolean; underline: boolean }) {
@@ -440,18 +427,21 @@ function FieldCard({
   onSelect,
   onUpdateField,
   onRemove,
+  readOnly,
 }: {
   field: SurveyField;
   selected: boolean;
   onSelect: (id: string) => void;
   onUpdateField: (id: string, patch: Partial<SurveyField>) => void;
   onRemove: (id: string) => void;
+  readOnly?: boolean;
 }) {
   const { t } = useTranslation();
   const config = SURVEY_FIELD_CONFIG[field.type];
   const Icon = config.icon;
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: field.id,
+    disabled: readOnly,
   });
 
   const heading = field.heading ?? createDefaultHeadingProps();
@@ -689,40 +679,46 @@ function FieldCard({
       onClick={() => onSelect(field.id)}
       className={cn(
         'cursor-pointer rounded-xl border bg-background p-4 shadow-sm transition-colors',
-        FULL_ROW_TYPES.has(field.type) ? 'col-span-2' : 'col-span-1',
         isDragging && 'opacity-40',
         selected ? 'border-blue-500 ring-2 ring-blue-500/20' : 'hover:border-muted-foreground/30',
         field.disabled && 'opacity-50',
       )}
     >
       <div className="mb-3 flex items-center justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-2 text-sm font-semibold">
-          <button
-            type="button"
-            onClick={stop}
-            className="cursor-grab touch-none text-muted-foreground active:cursor-grabbing"
-            {...attributes}
-            {...listeners}
-          >
-            <GripVertical className="size-4" />
-          </button>
+        <div className="flex min-w-0 items-center gap-2 text-lg font-semibold">
+          {!readOnly && (
+            <button
+              type="button"
+              onClick={stop}
+              className="cursor-grab touch-none text-muted-foreground active:cursor-grabbing"
+              {...attributes}
+              {...listeners}
+            >
+              <GripVertical className="size-4" />
+            </button>
+          )}
           <Icon className="size-4 shrink-0 text-muted-foreground" />
           {t(config.labelKey)}
         </div>
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label={t('surveyBuilder.remove')}
-          onClick={(e) => {
-            stop(e);
-            onRemove(field.id);
-          }}
-        >
-          <X className="size-4" />
-        </Button>
+        {!readOnly && (
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={t('surveyBuilder.remove')}
+            onClick={(e) => {
+              stop(e);
+              onRemove(field.id);
+            }}
+          >
+            <X className="size-4" />
+          </Button>
+        )}
       </div>
 
-      {renderContent()}
+      {/* A disabled fieldset disables every input / button inside the card at once. */}
+      <fieldset disabled={readOnly} className="min-w-0">
+        {renderContent()}
+      </fieldset>
     </div>
   );
 }
@@ -734,6 +730,7 @@ export function BuildCanvas({
   onDeselect,
   onUpdateField,
   onRemove,
+  readOnly,
 }: BuildCanvasProps) {
   const { t } = useTranslation();
   const { setNodeRef, isOver } = useDroppable({ id: CANVAS_DROPPABLE_ID });
@@ -745,16 +742,17 @@ export function BuildCanvas({
         if (e.target === e.currentTarget) onDeselect();
       }}
       className={cn(
-        'grid flex-1 auto-rows-min grid-cols-2 items-start gap-3 overflow-y-auto rounded-lg border border-dashed p-4 transition-colors',
+        // One question per row, the same as the fill-out page respondents see.
+        'flex flex-1 flex-col gap-3 overflow-y-auto rounded-lg border border-dashed p-4 transition-colors',
         isOver && 'border-blue-400 bg-blue-50/50',
       )}
     >
       {fields.length === 0 ? (
-        <div className="col-span-2 flex flex-1 items-center justify-center text-center text-sm text-muted-foreground">
+        <div className="flex flex-1 items-center justify-center text-center text-sm text-muted-foreground">
           {t('surveyBuilder.emptyCanvas')}
         </div>
       ) : (
-        <SortableContext items={fields.map((f) => f.id)} strategy={rectSortingStrategy}>
+        <SortableContext items={fields.map((f) => f.id)} strategy={verticalListSortingStrategy}>
           {fields.map((field) => (
             <FieldCard
               key={field.id}
@@ -763,6 +761,7 @@ export function BuildCanvas({
               onSelect={onSelect}
               onUpdateField={onUpdateField}
               onRemove={onRemove}
+              readOnly={readOnly}
             />
           ))}
         </SortableContext>

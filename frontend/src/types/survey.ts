@@ -117,6 +117,45 @@ export interface OptionNode {
   children: string[];
 }
 
+export type WhoFillOut = 'anonymous' | 'lyGroup' | 'lygApp';
+
+/**
+ * Survey-level settings stored on the Survey row: the builder's Publish tab,
+ * plus the background chosen in the Background panel.
+ */
+export interface PublishSettings {
+  /** `preset:<key>` or an uploaded `/public/backgrounds/...` path; null = none. */
+  backgroundImageUrl: string | null;
+  /** Question cards become see-through so the background shows. */
+  transparent: boolean;
+  /** 'classic' = all questions on one page; 'card' = one question per screen. */
+  layout: 'classic' | 'card';
+  visibility: 'public' | 'private';
+  checkInOutEnabled: boolean;
+  whoFillOut: WhoFillOut;
+  /** Keys of SURVEYOR_INFO_FIELDS the respondent must fill (whoFillOut = 'lyGroup'). */
+  surveyorInfoFields: string[];
+  displayElapsedTime: boolean;
+  showEndTime: boolean;
+  /** ISO string, or null for no deadline. */
+  endDate: string | null;
+}
+
+export function createDefaultPublishSettings(): PublishSettings {
+  return {
+    backgroundImageUrl: null,
+    transparent: false,
+    layout: 'classic',
+    visibility: 'private',
+    checkInOutEnabled: false,
+    whoFillOut: 'lyGroup',
+    surveyorInfoFields: ['Person_ID', 'Person_Name', 'Department_Name', 'Factory'],
+    displayElapsedTime: true,
+    showEndTime: false,
+    endDate: null,
+  };
+}
+
 export interface SurveyField {
   id: string;
   type: SurveyFieldType;

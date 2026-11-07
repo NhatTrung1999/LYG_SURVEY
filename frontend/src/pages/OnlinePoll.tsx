@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { ListPage } from '@/components/common/ListPage';
+import { createId } from '@/lib/utils';
 
 type PollStatus = 'open' | 'draft' | 'closed';
 
@@ -80,7 +81,7 @@ export default function OnlinePoll() {
           const original = prev[index];
           const clone: PollRow = {
             ...original,
-            id: crypto.randomUUID(),
+            id: createId(),
             title: `${original.title} (${t('common.copySuffix')})`,
             updatedAt: t('common.justNow'),
           };

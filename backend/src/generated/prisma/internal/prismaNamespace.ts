@@ -1388,6 +1388,7 @@ export const SurveyResponseScalarFieldEnum = {
   surveyId: 'surveyId',
   submittedByUserId: 'submittedByUserId',
   submittedByFactory: 'submittedByFactory',
+  surveyorInfo: 'surveyorInfo',
   submittedAt: 'submittedAt',
   elapsedSeconds: 'elapsedSeconds'
 } as const
