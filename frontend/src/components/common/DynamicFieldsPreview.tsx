@@ -1,5 +1,7 @@
-import { ChevronDown, Image as ImageIcon, Inbox, Star, Video as VideoIcon } from 'lucide-react';
+import { ChevronDown, Inbox, Star } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { MediaBlock } from '@/components/common/MediaBlock';
+import { DatePicker } from '@/components/ui/date-picker';
 import { cn } from '@/lib/utils';
 import {
   createDefaultHeadingProps,
@@ -8,7 +10,7 @@ import {
   createDefaultTitleStyle,
   type OptionNode,
   type SurveyField,
-  type TextAlign,
+  themedColor,
 } from '@/types/survey';
 
 interface DynamicFieldsPreviewProps {
@@ -31,11 +33,7 @@ function PreviewControl({
       return <textarea disabled rows={3} className="w-full rounded-md border bg-muted/40 px-3 py-2 text-sm" />;
     case 'inputDate':
       return (
-        <input
-          disabled
-          type={props.time ? 'datetime-local' : 'date'}
-          className="h-9 w-full rounded-md border bg-muted/40 px-3 text-sm"
-        />
+        <DatePicker value="" onChange={() => {}} withTime={!!props.time} disabled className="h-9 rounded-md" />
       );
     case 'singleChoice':
     case 'multipleChoice': {
@@ -83,7 +81,7 @@ function PreviewControl({
         </div>
       );
     case 'signature': {
-      const titleColor = typeof props.titleColor === 'string' ? props.titleColor : '#000000';
+      const titleColor = themedColor(props.titleColor);
       return <div className="h-24 w-full rounded-md border" style={{ borderColor: titleColor }} />;
     }
     case 'upload':
@@ -242,7 +240,7 @@ function FullRowField({ field }: { field: SurveyField }) {
       <div className={cn('px-4 py-3', field.disabled && 'opacity-50')} style={{ textAlign: heading.align }}>
         <p
           style={{
-            color: heading.titleColor,
+            color: themedColor(heading.titleColor),
             fontSize: heading.fontSize,
             fontWeight: heading.bold ? 700 : 400,
             fontStyle: heading.italic ? 'italic' : 'normal',
@@ -252,7 +250,7 @@ function FullRowField({ field }: { field: SurveyField }) {
           {heading.title || t('surveyBuilder.untitled')}
         </p>
         {heading.subtitle && (
-          <p className="mt-1 text-sm" style={{ color: heading.subtitleColor }}>
+          <p className="mt-1 text-sm" style={{ color: themedColor(heading.subtitleColor, 'var(--muted-foreground)') }}>
             {heading.subtitle}
           </p>
         )}
@@ -265,8 +263,9 @@ function FullRowField({ field }: { field: SurveyField }) {
     return (
       <div className={cn('px-4 py-3', field.disabled && 'opacity-50')} style={{ textAlign: paragraph.align }}>
         <p
+          className="whitespace-pre-line"
           style={{
-            color: paragraph.color,
+            color: themedColor(paragraph.color),
             fontSize: paragraph.fontSize,
             fontWeight: paragraph.bold ? 700 : 400,
             fontStyle: paragraph.italic ? 'italic' : 'normal',
@@ -280,21 +279,7 @@ function FullRowField({ field }: { field: SurveyField }) {
   }
 
   if (field.type === 'image' || field.type === 'video') {
-    const props = field.props ?? createDefaultProps(field.type);
-    const width = typeof props.width === 'number' ? props.width : 100;
-    const align = (props.align as TextAlign) ?? 'center';
-    const justify = align === 'left' ? 'justify-start' : align === 'right' ? 'justify-end' : 'justify-center';
-    const Icon = field.type === 'image' ? ImageIcon : VideoIcon;
-    return (
-      <div className={cn('flex px-4 py-3', justify, field.disabled && 'opacity-50')}>
-        <div
-          className="flex aspect-video items-center justify-center rounded-lg border bg-muted/30"
-          style={{ width: `${width}%` }}
-        >
-          <Icon className="size-10 text-muted-foreground" />
-        </div>
-      </div>
-    );
+    return <MediaBlock field={field} className={cn('px-4 py-3', field.disabled && 'opacity-50')} />;
   }
 
   if (TABLE_LIKE_TYPES.has(field.type)) {
@@ -332,7 +317,7 @@ export function DynamicFieldsPreview({ fields }: DynamicFieldsPreviewProps) {
 
   // One question per row, the same as the fill-out page respondents see.
   return (
-    <div className="overflow-hidden rounded-lg border">
+    <div className="overflow-hidden rounded-lg border wrap-anywhere">
       {fields.map((field, index) => {
         if (field.type === 'divider') {
           return <div key={field.id} className="border-t" />;

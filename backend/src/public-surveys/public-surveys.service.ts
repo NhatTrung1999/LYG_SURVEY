@@ -3,7 +3,11 @@ import {
   ForbiddenException,
   Injectable,
   NotFoundException,
+  UnauthorizedException,
 } from '@nestjs/common';
+import { VarChar } from 'mssql';
+import { JwtPayload } from '../auth/types/jwt-payload.interface';
+import { HrisService } from '../hris/hris.service';
 import { PrismaService } from '../prisma/prisma.service';
 import {
   MAX_FILES_PER_FIELD,
@@ -41,6 +45,7 @@ export class PublicSurveysService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly files: SurveyFilesService,
+    private readonly hris: HrisService,
   ) {}
 
   async findOne(id: string) {
@@ -81,7 +86,7 @@ export class PublicSurveysService {
     };
   }
 
-  async submit(id: string, dto: SubmitResponseDto) {
+  async submit(id: string, dto: SubmitResponseDto, user?: JwtPayload) {
     const survey = await this.prisma.survey.findUnique({
       where: { id },
       include: {
@@ -95,7 +100,10 @@ export class PublicSurveysService {
 
     // Surveyor info: every field the owner ticked in the Publish tab is required.
     let surveyorInfo: Record<string, string> | undefined;
-    if (survey.whoFillOut === 'lyGroup') {
+    if (survey.whoFillOut === 'lygApp') {
+      // Who answered comes from the login token, never from the request body.
+      surveyorInfo = await this.loggedInInfo(this.assertLoggedIn(user));
+    } else if (survey.whoFillOut === 'lyGroup') {
       const keys =
         (parseJson(survey.surveyorInfoFields) as string[] | null) ?? [];
       surveyorInfo = {};
@@ -170,6 +178,7 @@ export class PublicSurveysService {
     id: string,
     fieldId: string | undefined,
     file: Express.Multer.File | undefined,
+    user?: JwtPayload,
   ) {
     if (!file) throw new BadRequestException('No file uploaded');
     if (!fieldId) throw new BadRequestException('Missing fieldId');
@@ -179,6 +188,7 @@ export class PublicSurveysService {
       select: {
         status: true,
         endDate: true,
+        whoFillOut: true,
         fields: {
           where: { id: fieldId, disabled: false, type: 'upload' },
           select: { id: true },
@@ -186,6 +196,7 @@ export class PublicSurveysService {
       },
     });
     this.assertOpen(survey);
+    if (survey.whoFillOut === 'lygApp') this.assertLoggedIn(user);
     if (survey.fields.length === 0) {
       throw new BadRequestException('This field does not accept files');
     }
@@ -222,6 +233,29 @@ export class PublicSurveysService {
       });
     }
     return files;
+  }
+
+  /** LYG APP surveys: only signed-in accounts (e.g. LYV12345 + password). */
+  private assertLoggedIn(user: JwtPayload | undefined): JwtPayload {
+    if (!user) throw new UnauthorizedException('Login required');
+    return user;
+  }
+
+  /** Surveyor info for a signed-in respondent, looked up in HRIS. */
+  private async loggedInInfo(
+    user: JwtPayload,
+  ): Promise<Record<string, string>> {
+    const [row] = await this.hris.query<{ fullName: string | null }>(
+      user.factory,
+      'SELECT fullName FROM users WHERE userId = @userId',
+      { userId: { type: VarChar, value: user.sub } },
+    );
+    if (!row) throw new UnauthorizedException('Account not found');
+    return {
+      Person_ID: user.sub,
+      Person_Name: row.fullName ?? '',
+      Factory: user.factory,
+    };
   }
 
   /** 404 when missing, 403 when not published yet / closed / past its end date. */

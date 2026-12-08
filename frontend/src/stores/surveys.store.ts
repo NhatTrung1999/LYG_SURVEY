@@ -1,5 +1,4 @@
 import { create } from 'zustand';
-import { formatRelativeTime } from '@/lib/utils';
 import { fromFieldDto, getSurveys, toPublishSettings, type SurveyResponseDto } from '@/services/survey.service';
 import type { PublishSettings, SurveyField } from '@/types/survey';
 
@@ -9,6 +8,8 @@ export interface SurveyRow {
   id: string;
   title: string;
   responses: number;
+  // Raw ISO timestamp — format it at render time (formatRelativeTime) so the
+  // text follows the current UI language.
   updatedAt: string;
   status: SurveyStatus;
   // The fields actually built in the Survey Builder for this survey —
@@ -29,8 +30,8 @@ interface SurveysStore {
   surveys: SurveyRow[];
   loading: boolean;
   setSurveys: (updater: SurveyRow[] | ((prev: SurveyRow[]) => SurveyRow[])) => void;
-  /** Loads the list from GET /surveys; `language` formats the "updated" time. */
-  fetchSurveys: (language: string) => Promise<void>;
+  /** Loads the list from GET /surveys. */
+  fetchSurveys: () => Promise<void>;
 }
 
 /**
@@ -43,13 +44,13 @@ export function isContentLocked(row: SurveyRow | undefined) {
   return Boolean(row?.persisted && (row.status === 'open' || row.responses > 0));
 }
 
-/** API survey -> list row; `language` formats the "updated" time. */
-export function toSurveyRow(survey: SurveyResponseDto, language: string): SurveyRow {
+/** API survey -> list row. */
+export function toSurveyRow(survey: SurveyResponseDto): SurveyRow {
   return {
     id: survey.id,
     title: survey.title,
     responses: survey.responsesCount,
-    updatedAt: formatRelativeTime(survey.updatedAt, language),
+    updatedAt: survey.updatedAt,
     status: survey.status,
     visibility: survey.visibility,
     fields: survey.fields.map(fromFieldDto),
@@ -69,11 +70,11 @@ export const useSurveysStore = create<SurveysStore>((set) => ({
     set((state) => ({
       surveys: typeof updater === 'function' ? (updater as (prev: SurveyRow[]) => SurveyRow[])(state.surveys) : updater,
     })),
-  fetchSurveys: async (language) => {
+  fetchSurveys: async () => {
     set({ loading: true });
     try {
       const data = await getSurveys();
-      set({ surveys: data.map((survey) => toSurveyRow(survey, language)) });
+      set({ surveys: data.map(toSurveyRow) });
     } finally {
       set({ loading: false });
     }

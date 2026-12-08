@@ -37,6 +37,7 @@ import {
   updateSurveyStatus,
   type SurveyResponseDto,
 } from '@/services/survey.service';
+import { baseTitle } from '@/lib/copyTitle';
 import { isContentLocked, toSurveyRow, useSurveysStore } from '@/stores/surveys.store';
 import {
   createDefaultHeadingProps,
@@ -76,7 +77,7 @@ function snapshotOf(title: string, fields: SurveyField[], settings: PublishSetti
 }
 
 export default function SurveyBuilder() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const location = useLocation();
   const navState = location.state as { formName?: string; surveyId?: string } | null;
   const surveyId = navState?.surveyId;
@@ -151,7 +152,7 @@ export default function SurveyBuilder() {
       // Replace the row in the store with the saved one (or add it on first
       // create), and point location.state at the real DB id so later saves
       // update it.
-      const row = toSurveyRow(saved, i18n.language);
+      const row = toSurveyRow(saved);
       setStoreSurveys((prev) =>
         prev.some((survey) => survey.id === surveyId)
           ? prev.map((survey) => (survey.id === surveyId ? row : survey))
@@ -168,7 +169,7 @@ export default function SurveyBuilder() {
         // Someone published it (or it got responses) since this page loaded —
         // reload the list so the builder switches to its locked state.
         toast.add({ title: t('surveyBuilder.locked.saveRejected'), type: 'error' });
-        fetchSurveys(i18n.language).catch(() => {});
+        fetchSurveys().catch(() => {});
         return null;
       }
       toast.add({
@@ -192,7 +193,7 @@ export default function SurveyBuilder() {
         id = saved.id;
       }
       const updated = await updateSurveyStatus(id, status);
-      const row = toSurveyRow(updated, i18n.language);
+      const row = toSurveyRow(updated);
       setStoreSurveys((prev) => prev.map((survey) => (survey.id === id ? row : survey)));
       toast.add({
         title: t(status === 'open' ? 'surveyBuilder.publish.published' : 'surveyBuilder.publish.closed'),
@@ -233,8 +234,9 @@ export default function SurveyBuilder() {
     if (!storeRow) return;
     setCloning(true);
     try {
-      const copy = await cloneSurvey(storeRow.id, `${storeRow.title} (${t('common.copySuffix')})`);
-      const row = toSurveyRow(copy, i18n.language);
+      // Editing a locked survey through a copy keeps its original name.
+      const copy = await cloneSurvey(storeRow.id, baseTitle(storeRow.title));
+      const row = toSurveyRow(copy);
       const rowSettings = row.settings ?? createDefaultPublishSettings();
       setStoreSurveys((prev) => [row, ...prev]);
       setFormName(row.title);

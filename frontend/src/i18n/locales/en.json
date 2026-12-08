@@ -22,6 +22,17 @@
     "noAccount": "Don't have an account?",
     "signUp": "Sign Up"
   },
+  "datePicker": {
+    "placeholder": "Select a date",
+    "placeholderDateTime": "Select date & time",
+    "today": "Today",
+    "now": "Now",
+    "clear": "Clear",
+    "done": "Done",
+    "time": "Time",
+    "hour": "Hour",
+    "minute": "Minute"
+  },
   "common": {
     "results": "View results",
     "logout": "Log out",
@@ -155,12 +166,12 @@
       "titleColor": "Color of title",
       "subtitleColor": "Color of subtitle",
       "fontSize": "Enter the font size",
-      "fontWeight": "Font Weight",
+      "fontWeight": "Font weight",
       "bold": "Bold",
       "normal": "Normal",
       "fontStyle": "Font style",
       "italic": "Italic",
-      "textDecoration": "Text Decoration",
+      "textDecoration": "Text decoration",
       "underline": "Underline",
       "clear": "Clear",
       "disable": "Disable",
@@ -190,6 +201,13 @@
       "uploadImage": "Upload Image",
       "uploadVideo": "Upload Video",
       "uploadButton": "+ Upload",
+      "mediaReplace": "Replace file",
+      "mediaRemove": "Remove",
+      "mediaUploading": "Uploading...",
+      "mediaUploadFailed": "Upload failed",
+      "mediaTooLarge": "File is too large (max {{size}}MB)",
+      "mediaImageHint": "JPG, PNG, WEBP, GIF · max {{size}}MB",
+      "mediaVideoHint": "MP4, WEBM, MOV · max {{size}}MB",
       "width": "Width",
       "answers": "List of answers",
       "selectMultiple": "Select multiple answers",
@@ -229,7 +247,7 @@
       "linkCopied": "Link copied",
       "copyFailed": "Could not copy the link",
       "checkInComingSoon": "Check-in link and QR code are coming in a later update.",
-      "lygAppHint": "Respondents open the link from the LYG App. Automatic sign-in is not supported yet — it works like anonymous for now.",
+      "lygAppHint": "Respondents must sign in with their system account (e.g. LYV12345 + password). Their name and ID are recorded from the account.",
       "shareLinks": "Share links",
       "shareLinksDesc": "Your survey will be shared through the link below",
       "copyLink": "Copy link",
@@ -276,7 +294,16 @@
     "next": "Next",
     "submit": "Submit",
     "submitting": "Submitting...",
-    "submitFailed": "Submission failed. Please try again."
+    "submitFailed": "Submission failed. Please try again.",
+    "login": {
+      "title": "Sign in to take this survey",
+      "desc": "This survey requires an LYG account. Sign in the same way as the system.",
+      "accountPlaceholder": "Account (e.g. LYV12345)",
+      "submit": "Sign in",
+      "signedInAs": "Answering as",
+      "switchAccount": "Switch account",
+      "expired": "Your session has expired. Please sign in again — your answers are kept."
+    }
   },
   "results": {
     "title": "Results & statistics",

@@ -22,6 +22,17 @@
     "noAccount": "Belum punya akun?",
     "signUp": "Daftar"
   },
+  "datePicker": {
+    "placeholder": "Pilih tanggal",
+    "placeholderDateTime": "Pilih tanggal & waktu",
+    "today": "Hari ini",
+    "now": "Sekarang",
+    "clear": "Hapus",
+    "done": "Selesai",
+    "time": "Waktu",
+    "hour": "Jam",
+    "minute": "Menit"
+  },
   "common": {
     "results": "Lihat hasil",
     "logout": "Keluar",
@@ -190,6 +201,13 @@
       "uploadImage": "Unggah Gambar",
       "uploadVideo": "Unggah Video",
       "uploadButton": "+ Unggah",
+      "mediaReplace": "Ganti file",
+      "mediaRemove": "Hapus",
+      "mediaUploading": "Mengunggah...",
+      "mediaUploadFailed": "Gagal mengunggah",
+      "mediaTooLarge": "File terlalu besar (maks {{size}}MB)",
+      "mediaImageHint": "JPG, PNG, WEBP, GIF · maks {{size}}MB",
+      "mediaVideoHint": "MP4, WEBM, MOV · maks {{size}}MB",
       "width": "Lebar",
       "answers": "Daftar jawaban",
       "selectMultiple": "Izinkan pilih beberapa jawaban",
@@ -228,7 +246,7 @@
       "linkCopied": "Tautan disalin",
       "copyFailed": "Tidak dapat menyalin tautan",
       "checkInComingSoon": "Tautan dan kode QR check-in akan tersedia di pembaruan berikutnya.",
-      "lygAppHint": "Responden membuka tautan dari LYG App. Masuk otomatis belum didukung — untuk sementara berfungsi seperti anonim.",
+      "lygAppHint": "Responden harus masuk dengan akun sistem (mis. LYV12345 + kata sandi). Nama dan ID dicatat dari akun.",
       "shareLinks": "Bagikan tautan",
       "shareLinksDesc": "Survei Anda akan dibagikan melalui tautan di bawah ini",
       "copyLink": "Salin tautan",
@@ -275,7 +293,16 @@
     "next": "Lanjut",
     "submit": "Kirim",
     "submitting": "Mengirim...",
-    "submitFailed": "Gagal mengirim. Silakan coba lagi."
+    "submitFailed": "Gagal mengirim. Silakan coba lagi.",
+    "login": {
+      "title": "Masuk untuk mengisi survei",
+      "desc": "Survei ini memerlukan akun LYG. Masuk seperti saat membuka sistem.",
+      "accountPlaceholder": "Akun (mis. LYV12345)",
+      "submit": "Masuk",
+      "signedInAs": "Menjawab sebagai",
+      "switchAccount": "Ganti akun",
+      "expired": "Sesi telah berakhir. Silakan masuk lagi — jawaban Anda tetap tersimpan."
+    }
   },
   "results": {
     "title": "Hasil & statistik",

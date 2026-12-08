@@ -22,6 +22,17 @@
     "noAccount": "Bạn chưa có tài khoản?",
     "signUp": "Đăng ký"
   },
+  "datePicker": {
+    "placeholder": "Chọn ngày",
+    "placeholderDateTime": "Chọn ngày và giờ",
+    "today": "Hôm nay",
+    "now": "Bây giờ",
+    "clear": "Xóa",
+    "done": "Xong",
+    "time": "Giờ",
+    "hour": "Giờ",
+    "minute": "Phút"
+  },
   "common": {
     "results": "Xem kết quả",
     "logout": "Đăng xuất",
@@ -100,7 +111,7 @@
       "preview": "Xem trước",
       "publish": "Xuất bản"
     },
-    "componentsTitle": "Thành phần form",
+    "componentsTitle": "Thành phần biểu mẫu",
     "back": "Quay lại",
     "enterFormName": "Nhập tên form",
     "emptyCanvas": "Kéo hoặc bấm vào một thành phần bên trái để thêm vào khảo sát",
@@ -201,6 +212,13 @@
       "uploadImage": "Tải ảnh lên",
       "uploadVideo": "Tải video lên",
       "uploadButton": "+ Tải lên",
+      "mediaReplace": "Thay file khác",
+      "mediaRemove": "Xóa",
+      "mediaUploading": "Đang tải lên...",
+      "mediaUploadFailed": "Tải lên thất bại",
+      "mediaTooLarge": "File quá lớn (tối đa {{size}}MB)",
+      "mediaImageHint": "JPG, PNG, WEBP, GIF · tối đa {{size}}MB",
+      "mediaVideoHint": "MP4, WEBM, MOV · tối đa {{size}}MB",
       "width": "Chiều rộng",
       "answers": "Danh sách câu trả lời",
       "selectMultiple": "Chọn nhiều câu trả lời",
@@ -228,7 +246,7 @@
       "statusTitle": "Trạng thái khảo sát",
       "statusDesc": {"draft":"Bản nháp — chưa ai có thể điền. Bấm Publish để mở link.","open":"Đang mở — mọi người có link đều có thể điền.","closed":"Đã đóng — link không còn nhận câu trả lời.","archived":"Đã lưu trữ — link không còn nhận câu trả lời."},
       "publish": "Publish",
-      "saveAndPublish": "Lưu & Publish",
+      "saveAndPublish": "Lưu & Xuất bản",
       "closeSurvey": "Đóng khảo sát",
       "published": "Đã publish — link đã sẵn sàng để chia sẻ",
       "closed": "Đã đóng khảo sát",
@@ -239,7 +257,7 @@
       "linkCopied": "Đã sao chép link",
       "copyFailed": "Không sao chép được link",
       "checkInComingSoon": "Link và mã QR check-in sẽ có ở bản cập nhật sau.",
-      "lygAppHint": "Người dùng mở link từ LYG App. Hiện chưa tự đăng nhập — tạm thời hoạt động như ẩn danh.",
+      "lygAppHint": "Người điền phải đăng nhập bằng tài khoản hệ thống (ví dụ LYV12345 + mật khẩu). Họ tên và số thẻ được ghi tự động theo tài khoản.",
       "shareLinks": "Chia sẻ liên kết",
       "shareLinksDesc": "Khảo sát của bạn sẽ được chia sẻ qua liên kết bên dưới",
       "copyLink": "Sao chép liên kết",
@@ -286,7 +304,16 @@
     "next": "Tiếp",
     "submit": "Gửi",
     "submitting": "Đang gửi...",
-    "submitFailed": "Gửi thất bại. Vui lòng thử lại."
+    "submitFailed": "Gửi thất bại. Vui lòng thử lại.",
+    "login": {
+      "title": "Đăng nhập để làm khảo sát",
+      "desc": "Khảo sát này yêu cầu tài khoản LYG. Đăng nhập giống như khi vào hệ thống.",
+      "accountPlaceholder": "Tài khoản (ví dụ LYV12345)",
+      "submit": "Đăng nhập",
+      "signedInAs": "Đang trả lời với tài khoản",
+      "switchAccount": "Đổi tài khoản",
+      "expired": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại — câu trả lời của bạn vẫn được giữ."
+    }
   },
   "results": {
     "title": "Kết quả & thống kê",

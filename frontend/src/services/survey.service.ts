@@ -116,6 +116,13 @@ export function uploadBackground(file: File) {
   return apiFetch<{ url: string }>('/backgrounds', { method: 'POST', body: form });
 }
 
+/** Uploads the picture / clip of an image or video block; store `url` in props.src. */
+export function uploadMedia(kind: 'image' | 'video', file: File) {
+  const form = new FormData();
+  form.append('file', file);
+  return apiFetch<{ url: string }>(`/media?kind=${kind}`, { method: 'POST', body: form });
+}
+
 export function updateSurveyStatus(id: string, status: SurveyResponseDto['status']) {
   return apiFetch<SurveyResponseDto>(`/surveys/${encodeURIComponent(id)}/status`, {
     method: 'PATCH',

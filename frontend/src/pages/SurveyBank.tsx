@@ -1,7 +1,8 @@
 import { Layers } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { copyTitle } from '@/lib/copyTitle';
 import { ListPage } from '@/components/common/ListPage';
-import { createId } from '@/lib/utils';
+import { createId, formatRelativeTime } from '@/lib/utils';
 import { useSurveysStore, type SurveyRow } from '@/stores/surveys.store';
 
 export default function SurveyBank() {
@@ -30,8 +31,8 @@ export default function SurveyBank() {
             ...original,
             id: createId(),
             persisted: false,
-            title: `${original.title} (${t('common.copySuffix')})`,
-            updatedAt: t('common.justNow'),
+            title: copyTitle(original.title, t('common.copySuffix')),
+            updatedAt: new Date().toISOString(),
           };
           const next = [...prev];
           next.splice(index + 1, 0, clone);
@@ -44,7 +45,7 @@ export default function SurveyBank() {
         meta: `${t('home.responseCount', {
           count: template.responses,
           formatted: formatNumber(template.responses),
-        })} · ${t('home.updated')} ${template.updatedAt}`,
+        })} · ${t('home.updated')} ${formatRelativeTime(template.updatedAt, i18n.language)}`,
         badge: { label: t('surveyBank.status.public'), ...style },
         fields: template.fields,
       }))}

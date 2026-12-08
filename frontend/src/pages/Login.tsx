@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ArrowRight, Eye, EyeOff, Loader2, Lock, MessageSquareText, User } from 'lucide-react';
 import { useForm } from 'react-hook-form';
-import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router';
 import { z } from 'zod';
@@ -11,39 +10,9 @@ import { LanguageSwitcher } from '@/components/common/LanguageSwitcher';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
-import { ApiError } from '@/services/api';
+import { loginErrorMessage as getErrorMessage, parseAccount } from '@/lib/account';
 import * as authService from '@/services/auth.service';
-import type { HrisFactory } from '@/services/auth.service';
 import { useAuthStore } from '@/stores/auth.store';
-
-const FACTORIES = ['JAZ', 'JZS', 'LHG', 'LYG', 'LVL', 'LYM', 'LYV'] as const;
-
-// "LYV12345" -> { factory: "LYV", userId: "12345" }
-function parseAccount(account: string): { factory: HrisFactory; userId: string } | null {
-  const match = account.match(/^([A-Za-z]{3})([A-Za-z0-9]+)$/);
-  if (!match) return null;
-
-  const factory = match[1].toUpperCase();
-  const userId = match[2];
-
-  if (!FACTORIES.includes(factory as HrisFactory)) return null;
-
-  return { factory: factory as HrisFactory, userId };
-}
-
-const BACKEND_ERROR_KEYS: Record<string, string> = {
-  'Account not found': 'login.accountNotFound',
-  'Invalid password': 'login.wrongPassword',
-  'Account is locked': 'login.accountLocked',
-};
-
-function getErrorMessage(error: unknown, t: TFunction) {
-  if (error instanceof ApiError) {
-    const key = BACKEND_ERROR_KEYS[error.message];
-    if (key) return t(key);
-  }
-  return t('login.invalidCredentials');
-}
 
 export default function Login() {
   const navigate = useNavigate();

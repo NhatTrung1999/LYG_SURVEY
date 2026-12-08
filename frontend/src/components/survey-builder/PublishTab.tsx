@@ -2,6 +2,7 @@ import { CircleStop, Copy, Download, ExternalLink, Link2, Rocket, Settings, Tria
 import { QRCodeCanvas } from 'qrcode.react';
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { DatePicker } from '@/components/ui/date-picker';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { SlidingToggle as ToggleGroup } from '@/components/ui/sliding-toggle';
@@ -332,13 +333,11 @@ export function PublishTab({
             </SettingRow>
             {settings.showEndTime && (
               <div className="px-4 py-3">
-                <input
-                  type="datetime-local"
+                <DatePicker
+                  withTime
                   value={toLocalInputValue(settings.endDate)}
-                  onChange={(e) =>
-                    set('endDate', e.target.value ? new Date(e.target.value).toISOString() : null)
-                  }
-                  className="h-10 w-full max-w-xs rounded-lg border bg-background px-3 text-sm text-blue-600"
+                  onChange={(v) => set('endDate', v ? new Date(v).toISOString() : null)}
+                  className="max-w-xs text-blue-600"
                 />
               </div>
             )}

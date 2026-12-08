@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 import { LanguageSwitcher } from '@/components/common/LanguageSwitcher';
 import { FieldInput } from '@/components/survey-fill/FieldInput';
+import { RespondentBar, RespondentLogin } from '@/components/survey-fill/RespondentLogin';
 import { Button } from '@/components/ui/button';
 import { SURVEYOR_INFO_FIELDS } from '@/config/surveyorInfo';
 import { backgroundStyle } from '@/lib/surveyBackground';
@@ -17,6 +18,7 @@ import {
   type PublicSurveyDto,
 } from '@/services/public-survey.service';
 import { fromFieldDto } from '@/services/survey.service';
+import { useAuthStore } from '@/stores/auth.store';
 import type { SurveyField } from '@/types/survey';
 
 type LoadState =
@@ -113,6 +115,9 @@ export default function FillSurvey() {
   const [uploadingCount, setUploadingCount] = useState(0);
   const [startedAt, setStartedAt] = useState(() => Date.now());
   const [now, setNow] = useState(() => Date.now());
+  const signedIn = useAuthStore((s) => !!s.accessToken && !!s.user);
+  const clearAuth = useAuthStore((s) => s.clearAuth);
+  const [loginMessage, setLoginMessage] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -138,7 +143,9 @@ export default function FillSurvey() {
   }, [id]);
 
   const survey = state.kind === 'ready' ? state.survey : null;
-  const showTimer = !!survey?.displayElapsedTime && !submitted;
+  // LYG APP: respondents must sign in with their system account first.
+  const needsLogin = survey?.whoFillOut === 'lygApp' && !signedIn;
+  const showTimer = !!survey?.displayElapsedTime && !submitted && !needsLogin;
 
   // Tick once a second for the elapsed-time display.
   useEffect(() => {
@@ -249,7 +256,13 @@ export default function FillSurvey() {
       setSubmitted(true);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (error) {
-      setSubmitError(error instanceof Error ? error.message : t('fill.submitFailed'));
+      if (error instanceof ApiError && error.status === 401 && state.kind === 'ready' && state.survey.whoFillOut === 'lygApp') {
+        // Session ran out: sign in again; the answers stay on the page.
+        clearAuth();
+        setLoginMessage(t('fill.login.expired'));
+      } else {
+        setSubmitError(error instanceof Error ? error.message : t('fill.submitFailed'));
+      }
     } finally {
       setSubmitting(false);
     }
@@ -340,6 +353,23 @@ export default function FillSurvey() {
           )}
         </div>
 
+        {needsLogin ? (
+          <RespondentLogin
+            surface={surface}
+            message={loginMessage}
+            onSignedIn={() => {
+              setLoginMessage(null);
+              // A fresh start (not a re-login after expiry): time from now.
+              if (Object.keys(answers).length === 0) {
+                setStartedAt(Date.now());
+                setNow(Date.now());
+              }
+            }}
+          />
+        ) : (
+        <>
+        {state.survey.whoFillOut === 'lygApp' && <RespondentBar surface={surface} />}
+
         {/* Card layout: each screen slides in as one card-sized step. */}
         <div
           key={isCard ? page : undefined}
@@ -425,6 +455,8 @@ export default function FillSurvey() {
             <Button onClick={() => validatePage() && goTo(page + 1)}>{t('fill.next')} →</Button>
           )}
         </div>
+        </>
+        )}
       </div>
     </Shell>
   );
@@ -436,7 +468,8 @@ function Shell({ children, backgroundImageUrl }: { children: React.ReactNode; ba
       className="min-h-svh bg-blue-50 bg-fixed dark:bg-background"
       style={backgroundStyle(backgroundImageUrl)}
     >
-      <div className="mx-auto flex max-w-2xl flex-col gap-4 px-4 py-6">
+      {/* wrap-anywhere: long text without spaces still wraps instead of overflowing. */}
+      <div className="mx-auto flex max-w-2xl flex-col gap-4 px-4 py-6 wrap-anywhere">
         <div className="flex justify-end">
           <LanguageSwitcher className="border-border bg-background text-foreground hover:bg-muted" />
         </div>

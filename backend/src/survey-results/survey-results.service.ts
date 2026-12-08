@@ -256,7 +256,9 @@ export class SurveyResultsService {
       survey.whoFillOut === 'lyGroup'
         ? ((parseAnswerValue(survey.surveyorInfoFields) as string[] | null) ??
           [])
-        : [];
+        : survey.whoFillOut === 'lygApp'
+          ? ['Person_ID', 'Person_Name', 'Factory'] // from the respondent's login
+          : [];
 
     const responses = await this.prisma.surveyResponse.findMany({
       where: { surveyId: id },

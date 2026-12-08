@@ -44,7 +44,7 @@ export function PreviewTab({ title, fields, settings, dirty, saving, onSave }: P
 
   return (
     <div className="flex-1 overflow-y-auto">
-      <div className="mx-auto flex max-w-3xl flex-col gap-4">
+      <div className="mx-auto flex max-w-3xl flex-col gap-4 wrap-anywhere">
         {dirty && (
           <div className="flex flex-wrap items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-amber-800 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300">
             <TriangleAlert className="size-4 shrink-0" />

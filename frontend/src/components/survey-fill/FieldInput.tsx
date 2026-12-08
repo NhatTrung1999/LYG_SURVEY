@@ -1,16 +1,16 @@
 import {
   Eraser,
-  Image as ImageIcon,
   Inbox,
   Loader2,
   Paperclip,
   Star,
   TriangleAlert,
-  Video as VideoIcon,
   X,
 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { MediaBlock } from '@/components/common/MediaBlock';
+import { DatePicker } from '@/components/ui/date-picker';
 import {
   DISPLAY_ONLY_TYPES,
   formatFileSize,
@@ -30,7 +30,7 @@ import {
   type OptionNode,
   type SurveyField,
   type SurveyFieldType,
-  type TextAlign,
+  themedColor,
 } from '@/types/survey';
 
 const TITLE_STYLE_TYPES = new Set<SurveyFieldType>(['shortText', 'longText']);
@@ -527,12 +527,7 @@ function Control({
       );
     case 'inputDate':
       return (
-        <input
-          type={props.time ? 'datetime-local' : 'date'}
-          value={text}
-          onChange={(e) => onChange(e.target.value)}
-          className={cn(inputClass, 'h-10')}
-        />
+        <DatePicker value={text} onChange={onChange} withTime={!!props.time} />
       );
     case 'singleChoice':
     case 'multipleChoice':
@@ -593,7 +588,7 @@ function DisplayField({ field }: { field: SurveyField }) {
       <div style={{ textAlign: heading.align }}>
         <p
           style={{
-            color: heading.titleColor,
+            color: themedColor(heading.titleColor),
             fontSize: heading.fontSize,
             fontWeight: heading.bold ? 700 : 400,
             fontStyle: heading.italic ? 'italic' : 'normal',
@@ -603,7 +598,7 @@ function DisplayField({ field }: { field: SurveyField }) {
           {heading.title}
         </p>
         {heading.subtitle && (
-          <p className="mt-1 text-sm" style={{ color: heading.subtitleColor }}>
+          <p className="mt-1 text-sm" style={{ color: themedColor(heading.subtitleColor, 'var(--muted-foreground)') }}>
             {heading.subtitle}
           </p>
         )}
@@ -618,7 +613,7 @@ function DisplayField({ field }: { field: SurveyField }) {
         className="whitespace-pre-line"
         style={{
           textAlign: paragraph.align,
-          color: paragraph.color,
+          color: themedColor(paragraph.color),
           fontSize: paragraph.fontSize,
           fontWeight: paragraph.bold ? 700 : 400,
           fontStyle: paragraph.italic ? 'italic' : 'normal',
@@ -631,21 +626,7 @@ function DisplayField({ field }: { field: SurveyField }) {
   }
 
   if (field.type === 'image' || field.type === 'video') {
-    const props = field.props ?? createDefaultProps(field.type);
-    const width = typeof props.width === 'number' ? props.width : 100;
-    const align = (props.align as TextAlign) ?? 'center';
-    const justify = align === 'left' ? 'justify-start' : align === 'right' ? 'justify-end' : 'justify-center';
-    const Icon = field.type === 'image' ? ImageIcon : VideoIcon;
-    return (
-      <div className={cn('flex', justify)}>
-        <div
-          className="flex aspect-video items-center justify-center rounded-lg border bg-muted/30"
-          style={{ width: `${width}%` }}
-        >
-          <Icon className="size-10 text-muted-foreground" />
-        </div>
-      </div>
-    );
+    return <MediaBlock field={field} />;
   }
 
   return null;

@@ -1,7 +1,8 @@
 import { Archive as ArchiveIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { copyTitle } from '@/lib/copyTitle';
 import { ListPage } from '@/components/common/ListPage';
-import { createId } from '@/lib/utils';
+import { createId, formatRelativeTime } from '@/lib/utils';
 import { useSurveysStore, type SurveyRow } from '@/stores/surveys.store';
 
 export default function Archive() {
@@ -29,8 +30,8 @@ export default function Archive() {
             ...original,
             id: createId(),
             persisted: false,
-            title: `${original.title} (${t('common.copySuffix')})`,
-            updatedAt: t('common.justNow'),
+            title: copyTitle(original.title, t('common.copySuffix')),
+            updatedAt: new Date().toISOString(),
             visibility: 'private',
           };
           const next = [...prev];
@@ -53,7 +54,7 @@ export default function Archive() {
         meta: `${t('home.responseCount', {
           count: item.responses,
           formatted: formatNumber(item.responses),
-        })} · ${t('archive.archivedAt')} ${item.updatedAt}`,
+        })} · ${t('archive.archivedAt')} ${formatRelativeTime(item.updatedAt, i18n.language)}`,
         badge: { label: t('home.status.archived'), ...style },
         fields: item.fields,
         private: item.visibility !== 'public',

@@ -1,9 +1,13 @@
-import { X } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { Loader2, X } from 'lucide-react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SURVEY_FIELD_CONFIG } from '@/config/surveyFields';
 import { Input } from '@/components/ui/input';
+import { toast } from '@/components/ui/toast';
+import { MAX_MEDIA_BYTES, MEDIA_ACCEPT, mediaSrc, type MediaKind } from '@/lib/surveyMedia';
 import { cn } from '@/lib/utils';
+import { uploadMedia } from '@/services/survey.service';
+import { AutoText } from './AutoText';
 import {
   createDefaultHeadingProps,
   createDefaultParagraphProps,
@@ -285,10 +289,13 @@ function ParagraphPanel({
   return (
     <PanelShell title={t(SURVEY_FIELD_CONFIG.paragraph.labelKey)} onClose={onClose}>
       <FieldLabel>{t('surveyBuilder.properties.enterTitle')}</FieldLabel>
-      <Input
+      {/* Paragraph text may span several lines (Enter = new line). */}
+      <AutoText
+        multiline
         value={field.label}
         onChange={(e) => onChange({ ...field, label: e.target.value })}
         placeholder={t('surveyBuilder.properties.enterTitle')}
+        className="max-h-60 min-h-20 w-full min-w-0 overflow-y-auto! rounded-lg border border-input bg-transparent px-2.5 py-1.5 text-base outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm dark:bg-input/30"
       />
 
       <FieldLabel>{t('surveyBuilder.properties.alignText')}</FieldLabel>
@@ -494,8 +501,7 @@ function StructuralPanel({
   );
 }
 
-// Image / Video: no title at all — just an (decorative) upload button,
-// a width value, and alignment.
+// Image / Video: no title at all — just the upload, a width value, and alignment.
 function MediaPanel({
   field,
   onChange,
@@ -511,19 +517,97 @@ function MediaPanel({
   const width = num(props, 'width', 100);
   const align = (props.align as TextAlign) ?? 'center';
 
+  const kind: MediaKind = field.type === 'image' ? 'image' : 'video';
+  const src = mediaSrc(props);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState(false);
+  // The upload finishes after the user may have edited other props; read the latest.
+  const latest = useRef({ field, props });
+  useEffect(() => {
+    latest.current = { field, props };
+  });
+
   function updateProps(patch: FieldProps) {
     onChange({ ...field, props: { ...props, ...patch } });
   }
 
+  async function handleFile(file: File | undefined) {
+    if (!file) return;
+    if (file.size > MAX_MEDIA_BYTES[kind]) {
+      toast.add({
+        title: t('surveyBuilder.properties.mediaTooLarge', { size: MAX_MEDIA_BYTES[kind] / 1024 / 1024 }),
+        type: 'error',
+      });
+      return;
+    }
+    setUploading(true);
+    try {
+      const { url } = await uploadMedia(kind, file);
+      const { field: current, props: currentProps } = latest.current;
+      onChange({ ...current, props: { ...currentProps, src: url } });
+    } catch (error) {
+      toast.add({
+        title: error instanceof Error ? error.message : t('surveyBuilder.properties.mediaUploadFailed'),
+        type: 'error',
+      });
+    } finally {
+      setUploading(false);
+    }
+  }
+
   return (
     <PanelShell title={t(config.labelKey)} onClose={onClose}>
-      <FieldLabel>{t(field.type === 'image' ? 'surveyBuilder.properties.uploadImage' : 'surveyBuilder.properties.uploadVideo')}</FieldLabel>
+      <FieldLabel>{t(kind === 'image' ? 'surveyBuilder.properties.uploadImage' : 'surveyBuilder.properties.uploadVideo')}</FieldLabel>
+      {src && (
+        <div className="relative mb-2 overflow-hidden rounded-lg border">
+          {kind === 'image' ? (
+            <img src={src} alt="" className="h-auto w-full" />
+          ) : (
+            <video src={src} controls preload="metadata" playsInline className="w-full bg-black" />
+          )}
+          <button
+            type="button"
+            onClick={() => updateProps({ src: undefined })}
+            aria-label={t('surveyBuilder.properties.mediaRemove')}
+            className="absolute top-2 right-2 flex items-center gap-1 rounded-full bg-black/60 px-2.5 py-1 text-xs font-medium text-white hover:bg-black/75"
+          >
+            <X className="size-3.5" />
+            {t('surveyBuilder.properties.mediaRemove')}
+          </button>
+        </div>
+      )}
       <button
         type="button"
-        className="flex h-16 w-full flex-col items-center justify-center rounded-lg border border-dashed text-sm text-muted-foreground hover:bg-muted"
+        disabled={uploading}
+        onClick={() => fileRef.current?.click()}
+        className="flex h-16 w-full flex-col items-center justify-center gap-0.5 rounded-lg border border-dashed text-sm text-muted-foreground hover:bg-muted disabled:opacity-60"
       >
-        {t('surveyBuilder.properties.uploadButton')}
+        {uploading ? (
+          <span className="flex items-center gap-2">
+            <Loader2 className="size-4 animate-spin" />
+            {t('surveyBuilder.properties.mediaUploading')}
+          </span>
+        ) : (
+          <>
+            <span>{t(src ? 'surveyBuilder.properties.mediaReplace' : 'surveyBuilder.properties.uploadButton')}</span>
+            <span className="text-xs">
+              {t(kind === 'image' ? 'surveyBuilder.properties.mediaImageHint' : 'surveyBuilder.properties.mediaVideoHint', {
+                size: MAX_MEDIA_BYTES[kind] / 1024 / 1024,
+              })}
+            </span>
+          </>
+        )}
       </button>
+      <input
+        ref={fileRef}
+        type="file"
+        accept={MEDIA_ACCEPT[kind]}
+        className="hidden"
+        onChange={(e) => {
+          void handleFile(e.target.files?.[0]);
+          e.target.value = '';
+        }}
+      />
 
       <FieldLabel>{t('surveyBuilder.properties.width')}</FieldLabel>
       <Input type="number" min={1} max={100} value={width} onChange={(e) => updateProps({ width: Number(e.target.value) || width })} />
@@ -636,6 +720,13 @@ function RatingPanel({
         value={field.label}
         onChange={(e) => onChange({ ...field, label: e.target.value })}
         placeholder={t('surveyBuilder.properties.enterTitle')}
+      />
+
+      <FieldLabel>{t('surveyBuilder.properties.enterSubtitle')}</FieldLabel>
+      <Input
+        value={field.subtitle ?? ''}
+        onChange={(e) => onChange({ ...field, subtitle: e.target.value })}
+        placeholder={t('surveyBuilder.properties.enterSubtitle')}
       />
 
       <RequiredField required={!!field.required} onChange={(required) => onChange({ ...field, required })} />

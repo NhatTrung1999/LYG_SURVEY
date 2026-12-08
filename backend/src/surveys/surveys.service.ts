@@ -71,7 +71,7 @@ export class SurveysService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly files: SurveyFilesService,
-  ) {}
+  ) { }
 
   async create(dto: CreateSurveyDto, user: JwtPayload) {
     const { fields = [], surveyorInfoFields, endDate, ...rest } = dto;

@@ -157,3 +157,35 @@
     animation: float 7s ease-in-out infinite;
   }
 }
+/* Date picker (react-day-picker): compact, app blue, readable in dark mode. */
+.lyg-date-picker.rdp-root {
+  --rdp-accent-color: var(--color-blue-600);
+  --rdp-accent-background-color: color-mix(in oklab, var(--color-blue-600) 15%, transparent);
+  --rdp-day-height: 36px;
+  --rdp-day-width: 36px;
+  --rdp-day_button-height: 34px;
+  --rdp-day_button-width: 34px;
+  --rdp-day_button-border-radius: 0.5rem;
+  --rdp-nav_button-height: 2rem;
+  --rdp-nav_button-width: 2rem;
+  --rdp-nav-height: 2.25rem;
+  font-size: 0.875rem;
+}
+.lyg-date-picker .rdp-selected .rdp-day_button {
+  background: var(--rdp-accent-color);
+  color: #fff;
+}
+.lyg-date-picker .rdp-day_button:not(:disabled):hover {
+  background: var(--muted);
+}
+.lyg-date-picker .rdp-selected .rdp-day_button:hover {
+  background: var(--color-blue-700);
+}
+.lyg-date-picker .rdp-weekday {
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+}
+.lyg-date-picker .rdp-caption_label {
+  font-size: 0.875rem;
+  text-transform: capitalize;
+}

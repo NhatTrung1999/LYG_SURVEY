@@ -8,12 +8,12 @@ import { toast } from '@/components/ui/toast';
 import { useSurveysStore } from '@/stores/surveys.store';
 
 export default function ProtectedLayout() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const fetchSurveys = useSurveysStore((state) => state.fetchSurveys);
 
   // Load the survey list once after login; every list page reads from the store.
   useEffect(() => {
-    fetchSurveys(i18n.language).catch((error: unknown) => {
+    fetchSurveys().catch((error: unknown) => {
       toast.add({
         title: error instanceof Error ? error.message : t('home.loadFailed'),
         type: 'error',

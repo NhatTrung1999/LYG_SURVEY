@@ -65,6 +65,30 @@ const IMAGE_TYPES: Record<string, string> = {
   '.gif': 'image/gif',
 };
 
+/** Image / video blocks shown in a form (field types `image` and `video`). */
+export const MAX_MEDIA_IMAGE_BYTES = 10 * 1024 * 1024;
+export const MAX_MEDIA_VIDEO_BYTES = 50 * 1024 * 1024;
+export type MediaKind = 'image' | 'video';
+
+const VIDEO_TYPES: Record<string, string> = {
+  '.mp4': 'video/mp4',
+  '.webm': 'video/webm',
+  '.mov': 'video/quicktime',
+};
+
+const MEDIA_TYPES: Record<string, string> = { ...IMAGE_TYPES, ...VIDEO_TYPES };
+
+/** Recognises MP4 / MOV / WebM by their first bytes. */
+function detectVideoExtension(buf: Buffer): string | null {
+  if (buf.length < 12) return null;
+  if (buf.subarray(4, 8).toString('ascii') === 'ftyp') {
+    return buf.subarray(8, 12).toString('ascii') === 'qt  ' ? '.mov' : '.mp4';
+  }
+  if (buf.subarray(0, 4).equals(Buffer.from([0x1a, 0x45, 0xdf, 0xa3])))
+    return '.webm';
+  return null;
+}
+
 /** Recognises an image by its first bytes (not by the name the client sent). */
 function detectImageExtension(buf: Buffer): string | null {
   if (buf.length < 12) return null;
@@ -89,15 +113,30 @@ const FILE_ID_PATTERN =
 
 /**
  * Stores respondents' uploads in a folder on this server:
- *   <UPLOAD_DIR>/surveys/<surveyId>/<uuid><ext>
+ *   <SURVEY_FILES_DIR>/<surveyId>/<uuid><ext>   (default <UPLOAD_DIR>/surveys)
  * UPLOAD_DIR defaults to ./uploads (relative to where the backend runs).
  */
 @Injectable()
 export class SurveyFilesService {
   private readonly root: string;
+  /** Respondents' files, one sub-folder per survey (SURVEY_FILES_DIR). */
+  private readonly filesDir: string;
+  /** Where image / video blocks are stored (MEDIA_IMAGE_DIR / MEDIA_VIDEO_DIR). */
+  private readonly mediaDirs: Record<MediaKind, string>;
 
   constructor(config: ConfigService) {
     this.root = resolve(config.get<string>('UPLOAD_DIR') || 'uploads');
+    this.filesDir = resolve(
+      config.get<string>('SURVEY_FILES_DIR') || join(this.root, 'surveys'),
+    );
+    this.mediaDirs = {
+      image: resolve(
+        config.get<string>('MEDIA_IMAGE_DIR') || join(this.root, 'media'),
+      ),
+      video: resolve(
+        config.get<string>('MEDIA_VIDEO_DIR') || join(this.root, 'media'),
+      ),
+    };
   }
 
   async save(
@@ -181,10 +220,60 @@ export class SurveyFilesService {
     return { stream: createReadStream(path), mimeType: IMAGE_TYPES[ext] };
   }
 
+  /**
+   * Stores the picture / clip of an image or video block as <uuid><ext> in
+   * MEDIA_IMAGE_DIR / MEDIA_VIDEO_DIR (default <UPLOAD_DIR>/media).
+   * Served publicly like backgrounds, so the
+   * type is checked by content, never by the name or MIME the client sent.
+   */
+  async saveMedia(kind: MediaKind, file: Express.Multer.File): Promise<string> {
+    const ext =
+      kind === 'image'
+        ? detectImageExtension(file.buffer)
+        : detectVideoExtension(file.buffer);
+    if (!ext) {
+      throw new BadRequestException(
+        kind === 'image'
+          ? 'Only JPG, PNG, WEBP or GIF images are allowed'
+          : 'Only MP4, WEBM or MOV videos are allowed',
+      );
+    }
+    const max =
+      kind === 'image' ? MAX_MEDIA_IMAGE_BYTES : MAX_MEDIA_VIDEO_BYTES;
+    if (file.size > max) {
+      throw new BadRequestException(
+        `File is too large (max ${max / 1024 / 1024}MB)`,
+      );
+    }
+    const fileId = `${randomUUID()}${ext}`;
+    const dir = this.mediaDirs[kind];
+    await mkdir(dir, { recursive: true });
+    await writeFile(join(dir, fileId), file.buffer);
+    return fileId;
+  }
+
+  /** Path, size and type of a stored media file (for range requests). */
+  async statMedia(fileId: string) {
+    const ext = extname(fileId).toLowerCase();
+    if (!FILE_ID_PATTERN.test(fileId) || !MEDIA_TYPES[ext]) {
+      throw new NotFoundException('File not found');
+    }
+    // The extension says which folder it was saved in.
+    const kind: MediaKind = IMAGE_TYPES[ext] ? 'image' : 'video';
+    const path = join(this.mediaDirs[kind], fileId);
+    try {
+      const info = await stat(path);
+      if (!info.isFile()) throw new Error();
+      return { path, size: info.size, mimeType: MEDIA_TYPES[ext] };
+    } catch {
+      throw new NotFoundException('File not found');
+    }
+  }
+
   private surveyDir(surveyId: string) {
     // Survey ids are cuid()s; refuse anything that could escape the root.
     if (!/^[a-z0-9]+$/i.test(surveyId))
       throw new NotFoundException('Survey not found');
-    return join(this.root, 'surveys', surveyId);
+    return join(this.filesDir, surveyId);
   }
 }

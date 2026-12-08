@@ -6,18 +6,17 @@ import {
   ChevronDown,
   CornerDownLeft,
   GripVertical,
-  Image as ImageIcon,
   Inbox,
   Plus,
   Star,
-  Video as VideoIcon,
   X,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { MediaBlock } from '@/components/common/MediaBlock';
 import { SURVEY_FIELD_CONFIG } from '@/config/surveyFields';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
+import { AutoText } from './AutoText';
 import {
   createDefaultHeadingProps,
   createDefaultParagraphProps,
@@ -26,7 +25,7 @@ import {
   type FieldProps,
   type OptionNode,
   type SurveyField,
-  type TextAlign,
+  themedColor,
 } from '@/types/survey';
 
 export const CANVAS_DROPPABLE_ID = 'canvas';
@@ -66,7 +65,7 @@ function TitleInput({
   style?: React.CSSProperties;
 }) {
   return (
-    <input
+    <AutoText
       value={value}
       onChange={(e) => onChange(e.target.value)}
       onClick={stop}
@@ -80,7 +79,7 @@ function TitleInput({
 function SubtitleInput({ value, onChange }: { value: string; onChange: (value: string) => void }) {
   const { t } = useTranslation();
   return (
-    <input
+    <AutoText
       value={value}
       onChange={(e) => onChange(e.target.value)}
       onClick={stop}
@@ -143,7 +142,7 @@ function ChoiceOptionsEditor({
       {options.map((option, index) => (
         <div key={index} className="flex items-center gap-2">
           <span className={cn('size-3.5 shrink-0 border border-muted-foreground', shape)} />
-          <input
+          <AutoText
             value={option}
             onChange={(e) => {
               const next = [...options];
@@ -166,22 +165,7 @@ function ChoiceOptionsEditor({
 }
 
 function MediaContent({ field }: { field: SurveyField }) {
-  const props = field.props ?? createDefaultProps(field.type);
-  const width = typeof props.width === 'number' ? props.width : 100;
-  const align = (props.align as TextAlign) ?? 'center';
-  const justify = align === 'left' ? 'justify-start' : align === 'right' ? 'justify-end' : 'justify-center';
-  const Icon = field.type === 'image' ? ImageIcon : VideoIcon;
-
-  return (
-    <div className={cn('flex', justify)}>
-      <div
-        className="flex aspect-video items-center justify-center rounded-lg border bg-muted/30"
-        style={{ width: `${width}%` }}
-      >
-        <Icon className="size-10 text-muted-foreground" />
-      </div>
-    </div>
-  );
+  return <MediaBlock field={field} interactive={false} />;
 }
 
 function DropdownPreview() {
@@ -240,13 +224,13 @@ function GridEditor({
     return (
       <div>
         <div className="mb-1 flex items-center justify-between text-sm font-semibold">
-          <input
+          <AutoText
             value={first}
             onChange={(e) => setAnswer(0, e.target.value)}
             onClick={stop}
             className="w-1/3 border-0 bg-transparent outline-none"
           />
-          <input
+          <AutoText
             value={last}
             onChange={(e) => setAnswer(answers.length - 1, e.target.value)}
             onClick={stop}
@@ -258,7 +242,7 @@ function GridEditor({
             <div key={qIndex} className="flex items-center gap-3 px-3 py-2">
               <span className={cn('size-4 shrink-0 border border-muted-foreground', cellShape)} />
               <div className="flex flex-1 items-center gap-2">
-                <input
+                <AutoText
                   value={question}
                   onChange={(e) => setQuestion(qIndex, e.target.value)}
                   onClick={stop}
@@ -287,7 +271,7 @@ function GridEditor({
               {answers.map((answer, aIndex) => (
                 <th key={aIndex} className="border-b px-2 py-1.5 text-center font-semibold">
                   <div className="flex items-center justify-center gap-1">
-                    <input
+                    <AutoText
                       value={answer}
                       onChange={(e) => setAnswer(aIndex, e.target.value)}
                       onClick={stop}
@@ -304,7 +288,7 @@ function GridEditor({
               <tr key={qIndex} className="border-b">
                 <td className="bg-muted/40 px-2 py-1.5">
                   <div className="flex items-center gap-1">
-                    <input
+                    <AutoText
                       value={question}
                       onChange={(e) => setQuestion(qIndex, e.target.value)}
                       onClick={stop}
@@ -361,7 +345,7 @@ function OptionsTreeEditor({
       {tree.map((node, nodeIndex) => (
         <div key={nodeIndex} className="rounded-md border p-2">
           <div className="mb-2 flex items-center gap-2">
-            <input
+            <AutoText
               value={node.label}
               onChange={(e) => {
                 const next = [...tree];
@@ -380,7 +364,7 @@ function OptionsTreeEditor({
           <div className="ml-4 flex flex-col gap-1.5">
             {node.children.map((child, childIndex) => (
               <div key={childIndex} className="flex items-center gap-2">
-                <input
+                <AutoText
                   value={child}
                   onChange={(e) => {
                     const nextChildren = [...node.children];
@@ -465,39 +449,40 @@ function FieldCard({
       case 'heading':
         return (
           <div style={{ textAlign: heading.align }}>
-            <input
+            <AutoText
               value={heading.title}
               onChange={(e) => onUpdateField(field.id, { heading: { ...heading, title: e.target.value } })}
               onClick={stop}
               placeholder={t('surveyBuilder.properties.enterTitle')}
               className="w-full border-0 bg-transparent outline-none placeholder:text-muted-foreground/60"
               style={{
-                color: heading.titleColor,
+                color: themedColor(heading.titleColor),
                 fontSize: heading.fontSize,
                 textAlign: heading.align,
                 ...titleStyleToCss(heading),
               }}
             />
-            <input
+            <AutoText
               value={heading.subtitle}
               onChange={(e) => onUpdateField(field.id, { heading: { ...heading, subtitle: e.target.value } })}
               onClick={stop}
               placeholder={t('surveyBuilder.properties.enterSubtitle')}
               className="mt-1 w-full border-0 bg-transparent text-sm outline-none placeholder:text-muted-foreground/60"
-              style={{ color: heading.subtitleColor, textAlign: heading.align }}
+              style={{ color: themedColor(heading.subtitleColor, 'var(--muted-foreground)'), textAlign: heading.align }}
             />
           </div>
         );
       case 'paragraph':
         return (
-          <input
+          <AutoText
+            multiline
             value={field.label}
             onChange={(e) => onUpdateField(field.id, { label: e.target.value })}
             onClick={stop}
-            placeholder={t(config.labelKey)}
+            placeholder={t('surveyBuilder.properties.enterTitle')}
             className="w-full border-0 bg-transparent outline-none placeholder:text-muted-foreground/60"
             style={{
-              color: paragraph.color,
+              color: themedColor(paragraph.color),
               fontSize: paragraph.fontSize,
               textAlign: paragraph.align,
               ...titleStyleToCss(paragraph),
@@ -511,7 +496,7 @@ function FieldCard({
             <TitleInput
               value={field.label}
               onChange={(v) => onUpdateField(field.id, { label: v })}
-              placeholder={t(config.labelKey)}
+              placeholder={t('surveyBuilder.properties.enterTitle')}
               style={titleStyleToCss(titleStyle)}
             />
             <div className={field.type === 'shortText' ? 'mt-2 h-9 w-full rounded-md border bg-muted/30' : 'mt-2 h-20 w-full rounded-md border bg-muted/30'} />
@@ -524,7 +509,7 @@ function FieldCard({
             <TitleInput
               value={field.label}
               onChange={(v) => onUpdateField(field.id, { label: v })}
-              placeholder={t(config.labelKey)}
+              placeholder={t('surveyBuilder.properties.enterTitle')}
             />
             <div className="mt-2 flex h-9 w-full items-center justify-between rounded-md border bg-muted/30 px-3 text-sm text-muted-foreground">
               {dateProps.time ? t('surveyBuilder.selectDateTime') : t('surveyBuilder.selectDate')}
@@ -540,7 +525,7 @@ function FieldCard({
             <TitleInput
               value={field.label}
               onChange={(v) => onUpdateField(field.id, { label: v })}
-              placeholder={t(config.labelKey)}
+              placeholder={t('surveyBuilder.properties.enterTitle')}
               style={{ marginBottom: 8 }}
             />
             <ChoiceOptionsEditor field={field} onUpdateField={onUpdateField} />
@@ -552,7 +537,7 @@ function FieldCard({
             <TitleInput
               value={field.label}
               onChange={(v) => onUpdateField(field.id, { label: v })}
-              placeholder={t(config.labelKey)}
+              placeholder={t('surveyBuilder.properties.enterTitle')}
             />
             <DropdownPreview />
           </div>
@@ -567,7 +552,7 @@ function FieldCard({
             <TitleInput
               value={field.label}
               onChange={(v) => onUpdateField(field.id, { label: v })}
-              placeholder={t(config.labelKey)}
+              placeholder={t('surveyBuilder.properties.enterTitle')}
               style={{ marginBottom: 8 }}
             />
             <GridEditor
@@ -583,7 +568,7 @@ function FieldCard({
             <TitleInput
               value={field.label}
               onChange={(v) => onUpdateField(field.id, { label: v })}
-              placeholder={t(config.labelKey)}
+              placeholder={t('surveyBuilder.properties.enterTitle')}
             />
             <div className="mt-2 flex items-center gap-1 text-muted-foreground">
               {Array.from({ length: 5 }).map((_, i) => (
@@ -599,7 +584,7 @@ function FieldCard({
             <TitleInput
               value={field.label}
               onChange={(v) => onUpdateField(field.id, { label: v })}
-              placeholder={t(config.labelKey)}
+              placeholder={t('surveyBuilder.properties.enterTitle')}
             />
             <div className="mt-2 flex items-center gap-2 text-muted-foreground">
               {[1, 2, 3, 4, 5].map((n) => (
@@ -612,13 +597,13 @@ function FieldCard({
           </div>
         );
       case 'signature': {
-        const titleColor = typeof dateProps.titleColor === 'string' ? dateProps.titleColor : '#000000';
+        const titleColor = themedColor(dateProps.titleColor);
         return (
           <div>
             <TitleInput
               value={field.label}
               onChange={(v) => onUpdateField(field.id, { label: v })}
-              placeholder={t(config.labelKey)}
+              placeholder={t('surveyBuilder.properties.enterTitle')}
               style={{ color: titleColor }}
             />
             <div className="relative mt-2 h-32 w-full rounded-md border">
@@ -638,7 +623,7 @@ function FieldCard({
             <TitleInput
               value={field.label}
               onChange={(v) => onUpdateField(field.id, { label: v })}
-              placeholder={t(config.labelKey)}
+              placeholder={t('surveyBuilder.properties.enterTitle')}
             />
             <div className="mt-2 flex flex-col items-center gap-1 rounded-md border bg-muted/20 px-4 py-8 text-center">
               <Inbox className="mb-1 size-6 text-blue-500" />
@@ -653,20 +638,21 @@ function FieldCard({
             <TitleInput
               value={field.label}
               onChange={(v) => onUpdateField(field.id, { label: v })}
-              placeholder={t(config.labelKey)}
+              placeholder={t('surveyBuilder.properties.enterTitle')}
               style={{ marginBottom: 8 }}
             />
             <OptionsTreeEditor field={field} onUpdateField={onUpdateField} />
+            <SubtitleInput value={field.subtitle ?? ''} onChange={(v) => onUpdateField(field.id, { subtitle: v })} />
           </div>
         );
       default:
         return (
-          <Input
+          <AutoText
             value={field.label}
             onChange={(e) => onUpdateField(field.id, { label: e.target.value })}
             onClick={stop}
-            placeholder={t(config.labelKey)}
-            className="h-9 text-sm"
+            placeholder={t('surveyBuilder.properties.enterTitle')}
+            className="w-full rounded-md border px-3 py-2 text-sm outline-none"
           />
         );
     }

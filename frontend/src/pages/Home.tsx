@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { ListPage } from '@/components/common/ListPage';
 import { toast } from '@/components/ui/toast';
+import { copyTitle } from '@/lib/copyTitle';
+import { formatRelativeTime } from '@/lib/utils';
 import { cloneSurvey, deleteSurvey, updateSurveyStatus } from '@/services/survey.service';
 import { toSurveyRow, useSurveysStore, type SurveyStatus } from '@/stores/surveys.store';
 
@@ -76,7 +78,7 @@ export default function Home() {
       onArchive={(id) =>
         run(async () => {
           const updated = await updateSurveyStatus(id, 'archived');
-          setSurveys((prev) => prev.map((s) => (s.id === id ? toSurveyRow(updated, i18n.language) : s)));
+          setSurveys((prev) => prev.map((s) => (s.id === id ? toSurveyRow(updated) : s)));
         }, 'home.archiveSuccess')
       }
       onClear={(id) =>
@@ -88,11 +90,11 @@ export default function Home() {
       onClone={(id) =>
         run(async () => {
           const original = allSurveys.find((s) => s.id === id);
-          const copy = await cloneSurvey(id, original && `${original.title} (${t('common.copySuffix')})`);
+          const copy = await cloneSurvey(id, original && copyTitle(original.title, t('common.copySuffix')));
           setSurveys((prev) => {
             const next = [...prev];
             const index = next.findIndex((s) => s.id === id);
-            next.splice(index + 1, 0, toSurveyRow(copy, i18n.language));
+            next.splice(index + 1, 0, toSurveyRow(copy));
             return next;
           });
         }, 'home.cloneSuccess')
@@ -106,7 +108,7 @@ export default function Home() {
           meta: `${t('home.responseCount', {
             count: survey.responses,
             formatted: formatNumber(survey.responses),
-          })} · ${t('home.updated')} ${survey.updatedAt}`,
+          })} · ${t('home.updated')} ${formatRelativeTime(survey.updatedAt, i18n.language)}`,
           badge: { label: t(style.labelKey), dot: style.dot, text: style.text, bg: style.bg },
           fields: survey.fields,
         };

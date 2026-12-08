@@ -67,6 +67,22 @@ export function createDefaultParagraphProps(): ParagraphProps {
   };
 }
 
+// The default text colours above are dark (made for light mode). Saved surveys
+// store them as hex, so map exactly these defaults to the theme's text colours
+// at render time; any colour the author picked themselves is kept as is.
+const THEMED_DEFAULT_COLORS: Record<string, string> = {
+  '#2c3344': 'var(--foreground)',
+  '#42474d': 'var(--foreground)',
+  '#000000': 'var(--foreground)',
+  '#727479': 'var(--muted-foreground)',
+};
+
+/** CSS colour for a stored text colour: default colours follow light / dark mode. */
+export function themedColor(color: unknown, fallback = 'var(--foreground)'): string {
+  if (typeof color !== 'string' || !color) return fallback;
+  return THEMED_DEFAULT_COLORS[color.toLowerCase()] ?? color;
+}
+
 export interface TitleStyle {
   bold: boolean;
   italic: boolean;
